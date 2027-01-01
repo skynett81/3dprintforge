@@ -24,13 +24,13 @@ If the version is below 22, or Node.js is not installed, the install script will
 
 **Ubuntu / Debian:**
 ```bash
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
 sudo apt-get install -y nodejs
 ```
 
 **Fedora / RHEL:**
 ```bash
-curl -fsSL https://rpm.nodesource.com/setup_22.x | sudo bash -
+curl -fsSL https://rpm.nodesource.com/setup_24.x | sudo bash -
 sudo dnf install -y nodejs
 ```
 
@@ -206,7 +206,7 @@ docker compose down
    - **Auth Password** — (optional) set a password to protect the dashboard
 5. Start the server
 
-The egg automatically installs Node.js 22 and ffmpeg. Reinstalling the server from the panel runs `git pull` to update to the latest release.
+The egg automatically installs Node.js 24 and ffmpeg. Reinstalling the server from the panel runs `git pull` to update to the latest release.
 
 ---
 

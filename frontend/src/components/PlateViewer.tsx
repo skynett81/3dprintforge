@@ -7,7 +7,6 @@ import { makeRenderer, showWebglFallback } from '../lib/webgl';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
 import { STLExporter } from 'three/examples/jsm/exporters/STLExporter.js';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
-import { SimplifyModifier } from 'three/examples/jsm/modifiers/SimplifyModifier.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Brush, Evaluator, ADDITION, SUBTRACTION, INTERSECTION } from 'three-bvh-csg';
 import { FontLoader, type Font } from 'three/examples/jsm/loaders/FontLoader.js';
@@ -16,6 +15,7 @@ import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import helvetikerJson from '../assets/helvetiker.json';
 import { useT } from '../i18n';
 import { gradientBackground, buildPlate } from './plate-scene';
+import { halveGeometry } from '../lib/simplify';
 import { parse3mfColors } from '../lib/tmf-colors';
 
 export interface ObjInfo {
@@ -1316,17 +1316,14 @@ export const PlateViewer = forwardRef<PlateHandle, { file: File | null; bed?: nu
     },
     simplify: () => {
       const c = ctx.current; if (!c || !c.selected) return;
-      const m = c.selected;
-      const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry;
-      const verts = g.getAttribute('position').count;
-      const remove = Math.floor(verts * 0.5);   // halve the vertex count
-      if (remove < 3) return;
-      try {
-        const simplified = new SimplifyModifier().modify(g, remove);
-        simplified.computeVertexNormals();
+      const m = c.selected, source = m.geometry;
+      halveGeometry(source).then((simplified) => {
+        // Async: skip if the object was replaced, removed or the viewer closed meanwhile.
+        if (!simplified) return;
+        if (ctx.current !== c || m.geometry !== source || !c.objects.includes(m)) { simplified.dispose(); return; }
         m.geometry.dispose(); m.geometry = simplified;
         dropToPlate(m); emitObject();
-      } catch { /* SimplifyModifier can fail on non-manifold meshes — leave as-is */ }
+      }).catch(() => { /* non-manifold meshes can fail — leave as-is */ });
     },
     setPos: (x: number, y: number) => { const m = ctx.current?.selected; if (!m) return; m.position.x = x; m.position.y = y; emitObject(); },
     setRot: (x: number, y: number, z: number) => { const m = ctx.current?.selected; if (!m) return; const D = Math.PI / 180; m.rotation.set(x * D, y * D, z * D); dropToPlate(m); emitObject(); },

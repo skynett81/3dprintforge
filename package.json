@@ -29,7 +29,7 @@
     "dev": "node --watch server/index.js",
     "demo": "BAMBU_DEMO=true node --watch server/index.js",
     "setup": "node server/setup-wizard.js",
-    "test": "node --test --test-force-exit tests/**/*.test.js",
+    "test": "node --test --test-force-exit \"tests/{*,!(e2e)/**/*}.test.js\"",
     "lang:check": "node scripts/check-translations.js --strict",
     "postinstall": "cd website && npm install --silent 2>/dev/null && npm run build 2>/dev/null || true",
     "docs:dev": "cd website && npm start",
@@ -49,36 +49,34 @@
     "@3mfconsortium/lib3mf": "^2.5.0-fix.2",
     "@jscad/modeling": "^2.13.0",
     "@jscad/stl-serializer": "^2.1.23",
-    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@snapmaker/snapmaker-sacp-sdk": "^0.1.1",
-    "admin-lte": "^4.0.0-rc7",
-    "basic-ftp": "^6.2.1",
-    "bootstrap": "^5.3.8",
+    "admin-lte": "^4.10.6",
+    "basic-ftp": "^6.2.8",
+    "bootstrap": "^5.3.9",
     "clipper-lib": "^6.4.2",
-    "jszip": "^3.10.1",
-    "mqtt": "^5.15.1",
+    "jszip": "^3.10.2",
+    "mqtt": "^5.18.1",
     "occt-import-js": "^0.0.23",
     "qrcode": "^1.5.4",
-    "ssh2": "^1.17.0",
-    "tigertag": "^1.1.0",
-    "ws": "^8.21.0"
+    "ssh2": "^2.0.0",
+    "tigertag": "^1.2.1",
+    "ws": "^8.23.4"
   },
   "devDependencies": {
-    "axe-core": "^4.12.1",
-    "electron": "^43.4.0",
-    "electron-builder": "^26.15.3",
-    "electron-updater": "^6.8.3"
+    "axe-core": "^4.14.1",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "electron-updater": "^6.8.11"
   },
   "overrides": {
-    "brace-expansion@1": "1.1.18",
-    "brace-expansion@2": "2.1.4",
-    "brace-expansion@5": "5.0.9",
-    "fast-uri": "3.1.7",
-    "js-yaml@4": "4.3.1",
-    "tar": "7.5.21",
-    "@hono/node-server": "2.0.11",
-    "qs": "6.16.0",
-    "@xmldom/xmldom": "0.8.15"
+    "@electron/universal": {
+      "minimatch@9": "^11.0.33"
+    },
+    "minimatch@10": "^11.0.33",
+    "node-gyp": "^13.2.0",
+    "semver@7": "^7.8.6",
+    "tar": "^8.2.4"
   },
   "build": {
     "appId": "com.geektech.3dprintforge",
@@ -145,10 +143,10 @@
     },
     "flatpak": {
       "runtime": "org.freedesktop.Platform",
-      "runtimeVersion": "24.08",
+      "runtimeVersion": "26.08",
       "sdk": "org.freedesktop.Sdk",
       "base": "org.electronjs.Electron2.BaseApp",
-      "baseVersion": "24.08",
+      "baseVersion": "26.08",
       "finishArgs": [
         "--share=network",
         "--share=ipc",

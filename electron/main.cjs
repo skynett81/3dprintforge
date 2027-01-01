@@ -320,10 +320,7 @@ ipcMain.handle('app:get-info', () => ({
 }));
 
 ipcMain.handle('app:set-auto-launch', (event, enabled) => {
-  app.setLoginItemSettings({
-    openAtLogin: enabled,
-    openAsHidden: true, // start minimized to tray
-  });
+  app.setLoginItemSettings({ openAtLogin: enabled });
   return app.getLoginItemSettings().openAtLogin;
 });
 

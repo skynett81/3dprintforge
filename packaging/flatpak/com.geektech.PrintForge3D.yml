@@ -2,10 +2,10 @@
 # Build: flatpak-builder build-dir com.geektech.PrintForge3D.yml --force-clean --install --user
 app-id: com.geektech.PrintForge3D
 runtime: org.freedesktop.Platform
-runtime-version: '24.08'
+runtime-version: '26.08'
 sdk: org.freedesktop.Sdk
 base: org.electronjs.Electron2.BaseApp
-base-version: '24.08'
+base-version: '26.08'
 command: 3dprintforge
 separate-locales: false
 

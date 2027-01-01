@@ -1,4 +1,4 @@
-FROM node:22-slim
+FROM node:24-slim
 
 # curl is used for the Bambu Cloud authenticator-2FA sign-in: that endpoint is
 # behind Cloudflare bot-management which challenges Node's TLS fingerprint but

@@ -28,10 +28,10 @@ jobs:
   build-linux:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - name: Install build tools
         run: |
@@ -53,14 +53,14 @@ jobs:
           sudo apt-get install -y flatpak flatpak-builder
           flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak --user install -y --noninteractive flathub \
-            org.freedesktop.Platform//24.08 \
-            org.freedesktop.Sdk//24.08 \
-            org.electronjs.Electron2.BaseApp//24.08
+            org.freedesktop.Platform//26.08 \
+            org.freedesktop.Sdk//26.08 \
+            org.electronjs.Electron2.BaseApp//26.08
           cd packaging/flatpak
           flatpak-builder --user --repo=repo --force-clean build-dir com.geektech.PrintForge3D.yml
           flatpak build-bundle repo 3dprintforge-${GITHUB_REF_NAME#v}.flatpak com.geektech.PrintForge3D
           cp *.flatpak ../../dist-electron/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux-installers
           # Explicit extensions — `dist-electron/*` also sweeps up stray
@@ -75,10 +75,10 @@ jobs:
   build-mac:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - name: Build web UI (/v2)
@@ -87,7 +87,7 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
         run: npx electron-builder --mac dmg zip -p never
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: macos-installers
           # upload-artifact globs don't expand braces — list each extension.
@@ -98,10 +98,10 @@ jobs:
   build-windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - name: Build web UI (/v2)
@@ -112,7 +112,7 @@ jobs:
       # users actually download.
       - name: Build Windows installers (nsis + portable)
         run: npx electron-builder --win nsis portable -p never
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         id: upload-unsigned
         with:
           name: windows-installers-unsigned
@@ -127,12 +127,12 @@ jobs:
     # Only run signing job if SignPath secrets are configured
     if: ${{ github.repository == 'skynett81/3dprintforge' && vars.SIGNPATH_ENABLED == 'true' }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: windows-installers-unsigned
           path: unsigned
       - name: Submit to SignPath
-        uses: signpath/github-action-submit-signing-request@v2
+        uses: signpath/github-action-submit-signing-request@v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ secrets.SIGNPATH_ORG_ID }}
@@ -141,7 +141,7 @@ jobs:
           github-artifact-id: ${{ needs.build-windows.outputs.unsigned-artifact-id }}
           wait-for-completion: true
           output-artifact-directory: signed
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows-installers-signed
           path: signed/*.exe
@@ -151,7 +151,7 @@ jobs:
     if: always() && (needs.build-linux.result == 'success' || needs.build-mac.result == 'success' || needs.sign-windows.result == 'success' || needs.build-windows.result == 'success')
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
       - name: Generate SHA256SUMS

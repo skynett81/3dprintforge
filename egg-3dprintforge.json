@@ -10,6 +10,7 @@
   "description": "Self-hosted dashboard for 17 printer brands (Bambu Lab, Snapmaker, Prusa, OctoPrint, Creality, Elegoo, Voron, AnkerMake, QIDI, RatRig, Duet/RRF, FlashForge, Repetier, and any Klipper/Moonraker printer). Includes native slicer, Slicer Studio with profiles, Scene Composer with CSG, AI Model Forge, Mesh Repair, real-time status, camera feeds, print history, print queue with load balancing, filament inventory, and 7 notification channels (Telegram, Discord, Email, Webhook, ntfy, Pushover, SMS).",
   "features": [],
   "docker_images": {
+    "nodejs_24": "ghcr.io/parkervcp/yolks:nodejs_24",
     "nodejs_22": "ghcr.io/parkervcp/yolks:nodejs_22"
   },
   "file_denylist": [],
@@ -23,7 +24,7 @@
   },
   "scripts": {
     "installation": {
-      "script": "#!/bin/bash\nset -e\n\napt-get update -qq\napt-get install -y --no-install-recommends git ffmpeg ca-certificates openssl curl gnupg\n\n# Install Node.js 22 (installer image parkervcp/installers:debian has no node/npm)\nif ! command -v node >/dev/null; then\n  curl -fsSL https://deb.nodesource.com/setup_22.x | bash -\n  apt-get install -y nodejs\nfi\n\ncd /mnt/server\n\n# Installer container UID differs from server UID; trust the mounted directory\ngit config --global --add safe.directory /mnt/server\n\nif [ -d .git ]; then\n  git pull\nelse\n  git clone https://github.com/skynett81/3dprintforge.git .\nfi\n\n# --ignore-scripts skips postinstall which tries to build the docs website\nnpm install --omit=dev --ignore-scripts\n\nmkdir -p data data/uploads data/library data/model-cache data/history-models data/toolpath-cache data/printer-images certs\n\necho \"Installation complete\"\n",
+      "script": "#!/bin/bash\nset -e\n\napt-get update -qq\napt-get install -y --no-install-recommends git ffmpeg ca-certificates openssl curl gnupg\n\n# Install Node.js 24 (installer image parkervcp/installers:debian has no node/npm)\nif ! command -v node >/dev/null; then\n  curl -fsSL https://deb.nodesource.com/setup_24.x | bash -\n  apt-get install -y nodejs\nfi\n\ncd /mnt/server\n\n# Installer container UID differs from server UID; trust the mounted directory\ngit config --global --add safe.directory /mnt/server\n\nif [ -d .git ]; then\n  git pull\nelse\n  git clone https://github.com/skynett81/3dprintforge.git .\nfi\n\n# --ignore-scripts skips postinstall which tries to build the docs website\nnpm install --omit=dev --ignore-scripts\n\nmkdir -p data data/uploads data/library data/model-cache data/history-models data/toolpath-cache data/printer-images certs\n\necho \"Installation complete\"\n",
       "container": "ghcr.io/parkervcp/installers:debian",
       "entrypoint": "bash"
     }

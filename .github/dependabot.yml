@@ -1,4 +1,6 @@
 version: 2
+# Each directory opens at most three kinds of PR: minor/patch updates, major
+# updates and security fixes, each as one group instead of one PR per package.
 updates:
   - package-ecosystem: "npm"
     directory: "/"
@@ -13,14 +15,40 @@ updates:
       - "automated"
     commit-message:
       prefix: "chore(deps)"
-      include: "scope"
     groups:
-      patch-updates:
-        update-types:
-          - "patch"
-      minor-updates:
-        update-types:
-          - "minor"
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+      minor-and-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+      major:
+        applies-to: version-updates
+        update-types: ["major"]
+
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Oslo"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "automated"
+    commit-message:
+      prefix: "chore(frontend-deps)"
+    groups:
+      frontend-security:
+        applies-to: security-updates
+        patterns: ["*"]
+      frontend-minor-and-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+      frontend-major:
+        applies-to: version-updates
+        update-types: ["major"]
 
   - package-ecosystem: "npm"
     directory: "/website"
@@ -36,24 +64,25 @@ updates:
       - "automated"
     commit-message:
       prefix: "chore(docs-deps)"
-      include: "scope"
     ignore:
       # Major-version Docusaurus bumps need manual MDX migration
       - dependency-name: "@docusaurus/*"
         update-types: ["version-update:semver-major"]
     groups:
-      docs-patch:
-        update-types:
-          - "patch"
-      docs-minor:
-        update-types:
-          - "minor"
+      docs-security:
+        applies-to: security-updates
+        patterns: ["*"]
+      docs-minor-and-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+      docs-major:
+        applies-to: version-updates
+        update-types: ["major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "monthly"
-      day: "monday"
       time: "06:00"
       timezone: "Europe/Oslo"
     open-pull-requests-limit: 3
@@ -62,4 +91,6 @@ updates:
       - "automated"
     commit-message:
       prefix: "ci"
-      include: "scope"
+    groups:
+      actions:
+        patterns: ["*"]

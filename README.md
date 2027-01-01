@@ -44,7 +44,7 @@ All captured in demo mode (`npm run demo`) — three simulated printers, no hard
 - **1000+ API endpoints** — full REST API with OpenAPI docs at `/api/docs`
 - **English UI** — entire application in English, documentation site available in English and Norwegian
 - **Docusaurus documentation** — available at `/docs/` and on GitHub Pages
-- **No web framework** — vanilla HTML/CSS/JS classic frontend, React only for the `/v2` dashboard, Node.js 22 backend with 16 npm dependencies and the built-in SQLite
+- **No web framework** — vanilla HTML/CSS/JS classic frontend, React only for the `/v2` dashboard, Node.js 22+ backend with 16 npm dependencies and the built-in SQLite
 - **Desktop app (Electron)** — optional native desktop build for Linux (AppImage, deb, rpm, Flatpak, tar.gz), Windows, macOS with system tray, native notifications, auto-updater, and auto-start at login
 
 ---
@@ -270,8 +270,8 @@ This starts 3 simulated printers (P2S Combo, X1 Carbon, H2D) with live print cyc
 ### Option 9: Raspberry Pi
 
 ```bash
-# Install Node.js 22 on Raspberry Pi (ARM64)
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+# Install Node.js 24 on Raspberry Pi (ARM64)
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
 sudo apt-get install -y nodejs ffmpeg git
 
 git clone https://github.com/skynett81/3dprintforge.git
