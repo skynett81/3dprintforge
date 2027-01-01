@@ -72,6 +72,17 @@ describe('sensitive data stays with administrators', () => {
     offLog(listener);
     assert.ok(seen[0].includes('bblp:***@192.0.2.1'));
     assert.ok(!seen[0].includes('SECRET'));
+
+    onLog(listener);
+    const log = createLogger('t');
+    log.warn('a mqtt://u:SE/CRET@h:1883/x');
+    log.warn('b mqtt://u:SE@CRET@h');
+    log.warn('c http://host:8080?mail=a@b.no and http://host:80/p@q');
+    offLog(listener);
+    assert.ok(seen[1].includes('mqtt://u:***@h:1883/x'));
+    assert.ok(seen[2].includes('mqtt://u:***@h'));
+    assert.ok(!/SE|CRET/.test(seen[1] + seen[2]));
+    assert.ok(seen[3].includes('http://host:8080?mail=a@b.no and http://host:80/p@q'));
   });
 
   it('a user without a role is read-only', () => {

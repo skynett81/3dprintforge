@@ -6,6 +6,9 @@ on:
     paths:
       - 'website/**'
       - '.github/workflows/deploy-docs.yml'
+  schedule:
+    # Automatic Dependabot merges do not start push workflows, so catch up weekly
+    - cron: '0 7 * * 2'
   workflow_dispatch:
 
 permissions:

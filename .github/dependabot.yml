@@ -95,6 +95,8 @@ updates:
       interval: "monthly"
       time: "06:00"
       timezone: "Europe/Oslo"
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 3
     labels:
       - "ci"

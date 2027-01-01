@@ -2,7 +2,7 @@ name: Dependabot auto-merge
 
 # Minor, patch and security updates merge on their own once the branch rule's
 # required checks ("CI passed" and CodeQL) are green. Major updates wait for a
-# person. This job never checks out or runs code from the pull request, which
+# person, and so do minor updates of 0.x packages. This job never checks out or runs code from the pull request, which
 # is what makes pull_request_target safe here.
 on: pull_request_target
 
@@ -19,9 +19,20 @@ jobs:
       - name: Read update details
         id: meta
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
-      - name: Merge when all required checks pass
-        if: steps.meta.outputs.update-type == 'version-update:semver-minor' || steps.meta.outputs.update-type == 'version-update:semver-patch'
-        run: gh pr merge --auto --squash "$PR_URL"
+      # Every package in the group must qualify. Below 1.0 a minor release may
+      # break things, so those wait too, as does anything of unknown type.
+      - name: Merge when all required checks pass, or leave it for a person
+        run: |
+          if jq -e 'length > 0 and all(.[];
+              .updateType == "version-update:semver-patch" or
+              (.updateType == "version-update:semver-minor"
+                and ((.prevVersion // "") | test("^[1-9]"))))' <<< "$UPDATES" > /dev/null; then
+            gh pr merge --auto --squash "$PR_URL"
+          else
+            echo "Needs a person"
+            gh pr merge --disable-auto "$PR_URL" || true
+          fi
         env:
+          UPDATES: ${{ steps.meta.outputs.updated-dependencies-json }}
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ github.token }}

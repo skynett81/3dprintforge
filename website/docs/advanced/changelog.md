@@ -23,7 +23,7 @@ In 1.1.25 an account with only the `view` permission could read far more than it
 - Customers, orders and invoices, and the customer details on projects, are for administrators only
 - Passwords inside stream and broker URLs are hidden in the log
 - All 162 open dependency advisories are resolved, with zero known advisories in the server, `/v2` and documentation packages
-- Every CodeQL finding in the code is fixed: XSS escaping, SSRF guards, path-traversal containment and prototype-pollution guards
+- All open CodeQL findings have been fixed, or reviewed and closed. The fixes cover XSS escaping, SSRF guards, path-traversal containment and prototype pollution
 
 Thank you to the person who reported the first of these.
 
@@ -31,7 +31,7 @@ Thank you to the person who reported the first of these.
 
 - **Accounts without a role are now read-only.** They used to get full administrator access. Give them the administrator role if they need it, and keep at least one administrator
 - Accounts and API keys that read orders, invoices or CRM data now need administrator rights
-- If people you do not fully trust had accounts on 1.1.25, replace your printer access codes, API keys and notification or store credentials
+- If people you do not fully trust had accounts on 1.1.25 or older, change all user passwords, set up two-factor authentication again, and replace printer access codes, API keys (also for stores and remote nodes), webhook secrets, and notification, MQTT and store credentials
 - Take a backup first. Node.js 22 is still supported; Docker, the installers and the desktop apps now use Node.js 24
 
 ### New dashboard at `/v2`

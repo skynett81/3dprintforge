@@ -27,7 +27,9 @@ function _fmt(level, prefix, msg, meta) {
 
 // Stream and broker URLs carry printer access codes (rtsps://user:code@host).
 // Hide the password part before anything is printed or streamed to the log view.
-const _redact = (s) => s.replace(/([a-z][a-z0-9+.-]*:\/\/[^\s:/@]*):[^\s/@]+@/gi, '$1:***@');
+// The password runs to the last @ of the URL, since raw ones may contain / or @.
+// host:port followed by a path or query is not a password.
+const _redact = (s) => s.replace(/([a-z][a-z0-9+.-]*:\/\/[^\s:/@?#]*):(?!\d{1,5}[/?#])[^\s"']+@/gi, '$1:***@');
 
 function _log(level, prefix, msg, meta) {
   if (LOG_LEVELS[level] < _level) return;
