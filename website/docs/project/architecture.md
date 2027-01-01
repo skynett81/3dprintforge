@@ -273,4 +273,4 @@ A ready-made egg file is included for Pterodactyl Panel, Pelican, and wisp.gg:
 4. Configure the **Server Port**, **Auth Password**, and other variables
 5. Start the server
 
-The egg installs Node.js 22, ffmpeg, and clones the repository automatically. Reinstalling the server from the panel runs `git pull` to update to the latest release.
+The egg installs Node.js 24, ffmpeg, and clones the repository automatically. Reinstalling the server from the panel runs `git pull` to update to the latest release.

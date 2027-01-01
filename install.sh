@@ -33,18 +33,18 @@ ensure_node() {
     echo -e "  Found Node.js $(node -v)"
     if [ "$NODE_VER" -lt 22 ]; then
       echo -e "  ${RED}Node.js 22+ required (found v${NODE_VER})${NC}"
-      echo -e "  Install via: ${YELLOW}curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt-get install -y nodejs${NC}"
+      echo -e "  Install via: ${YELLOW}curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash - && sudo apt-get install -y nodejs${NC}"
       exit 1
     fi
   else
     echo -e "  ${RED}Node.js not found${NC}"
-    read -p "  Install Node.js 22 via NodeSource? [Y/n] " -n 1 -r
+    read -p "  Install Node.js 24 LTS via NodeSource? [Y/n] " -n 1 -r
     echo
     if [[ $REPLY =~ ^[Nn]$ ]]; then
       echo "  Please install Node.js 22+ manually and re-run this script."
       exit 1
     fi
-    curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+    curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
     sudo apt-get install -y nodejs
     echo -e "  ${GREEN}Node.js $(node -v) installed${NC}"
   fi
