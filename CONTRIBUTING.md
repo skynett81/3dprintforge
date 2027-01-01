@@ -165,8 +165,8 @@ Add a scope in parentheses when helpful, e.g. `fix(slicer): …`,
 
 ## Reporting security issues
 
-**Please do not open a public issue for security problems.** See
-[SECURITY.md](SECURITY.md) for private reporting instructions.
+Open a [GitHub issue](https://github.com/skynett81/3dprintforge/issues) and leave
+out credentials and personal data. See [SECURITY.md](SECURITY.md) for details.
 
 ---
 

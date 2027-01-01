@@ -107,8 +107,8 @@ export function checkOrderRate(ip) {
 }
 
 // ---- General API rate limiter (per IP, 200 / minute) ----
-const API_RATE_MAX = 200;
-const API_RATE_WINDOW_MS = 60_000;
+export const API_RATE_MAX = 200;
+export const API_RATE_WINDOW_MS = 60_000;
 const _apiRates = new Map();
 
 // Loopback = the self-hosted dashboard's own browser on this machine. It is

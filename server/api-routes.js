@@ -54,7 +54,7 @@ import https from 'node:https';
 import { isDangerousUrl } from './ssrf-guard.js';
 import { inflateRawSync } from 'node:zlib';
 import { loadServerJson as _loadServerJson, getHmsCodes as _getHmsCodes, IMMUTABLE_JSON_HEADERS as _IMMUTABLE_JSON_HEADERS } from './json-cache.js';
-import { sendJson, checkApiRate, checkLoginRate, checkOrderRate, getApiRateHeaders, preserveUnchangedCredentials } from './api-helpers.js';
+import { sendJson, checkApiRate, checkLoginRate, checkOrderRate, getApiRateHeaders, API_RATE_MAX, API_RATE_WINDOW_MS, preserveUnchangedCredentials } from './api-helpers.js';
 import { createHmac, timingSafeEqual, randomBytes } from 'node:crypto';
 import { readFileSync, existsSync, statSync, createReadStream, writeFileSync, mkdirSync, unlinkSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -267,6 +267,22 @@ function _loadSpoolmanDb() {
 
 // ---- Permission enforcement ----
 
+// Settings that hold credentials (SMTP/MQTT passwords, API tokens, the VAPID
+// private key) or decide where the server sends them (broker/SMTP hosts, smart
+// plug address), plus the CRM company details. They live in the same
+// inventory_settings table as harmless display preferences, so both reads and
+// writes have to be gated per key.
+const SENSITIVE_SETTING_RE = /^(ha_mqtt_|notify_email_|power_plug_|report_|crm_)|pass(word|wd)?$|secret|token|private_?key|api_?key|credential/i;
+
+export function isSensitiveSetting(key) {
+  return SENSITIVE_SETTING_RE.test(String(key));
+}
+
+export function filterSettingsForUser(settings, isAdmin) {
+  if (isAdmin) return settings;
+  return Object.fromEntries(Object.entries(settings).filter(([key]) => !isSensitiveSetting(key)));
+}
+
 // Map route patterns to required permissions for write operations
 // GET routes require 'view' (all roles have this). Write routes are gated by category.
 export function getRoutePermission(method, path) {
@@ -283,6 +299,21 @@ export function getRoutePermission(method, path) {
   if (path === '/api/notifications/config') return 'admin';
   if (path.startsWith('/api/ecommerce/configs')) return 'admin';
   if (path === '/api/auth/config' || path.startsWith('/api/auth/totp')) return 'admin';
+  // Proxied with the administrator's stored Bambu Cloud token. The task list is
+  // the one exception: the history, gallery and scheduler panels need it.
+  if (path.startsWith('/api/bambu-cloud') && !(method === 'GET' && path === '/api/bambu-cloud/tasks')) return 'admin';
+  // Raw printer protocol traffic (serials, IPs, device identifiers)
+  if (path.startsWith('/api/mqtt-debug')) return 'admin';
+  // Full settings export, including stored credentials
+  if (path.startsWith('/api/settings')) return 'admin';
+  // OctoPrint settings and accounts, read with the stored OctoPrint API key
+  if (/^\/api\/octoprint\/(settings|users|groups)(\/|$)/.test(path)) return 'admin';
+  // Visitor sessions (IP addresses and user agents)
+  if (path === '/api/analytics/sessions') return 'admin';
+  // Customer records: names, addresses, orders and invoices
+  if (path.startsWith('/api/crm') || path.startsWith('/api/ecommerce/orders')) return 'admin';
+  const settingKey = path.match(/^\/api\/inventory\/settings\/([^/]+)$/);
+  if (settingKey && isSensitiveSetting(settingKey[1])) return 'admin';
 
   if (method === 'GET') return 'view';
 
@@ -5003,7 +5034,7 @@ export async function handleApiRequest(req, res) {
 
     // ---- Inventory: Settings ----
     if (method === 'GET' && path === '/api/inventory/settings') {
-      return sendJson(res, getAllInventorySettings());
+      return sendJson(res, filterSettingsForUser(getAllInventorySettings(), requirePermission(req, 'admin')));
     }
     const settingMatch = path.match(/^\/api\/inventory\/settings\/([a-zA-Z0-9_.-]+)$/);
     if (settingMatch) {
@@ -13485,7 +13516,7 @@ export async function handleApiRequest(req, res) {
         panels: (() => { try { return JSON.parse(p.panels || '[]'); } catch { return []; } })(),
         settings_schema: (() => { try { return JSON.parse(p.settings_schema || '{}'); } catch { return {}; } })(),
         loaded: loadedNames.has(p.name),
-        settings: getPluginSettings(p.id)
+        settings: requirePermission(req, 'admin') ? getPluginSettings(p.id) : undefined
       }));
       return sendJson(res, result);
     }
@@ -13504,7 +13535,7 @@ export async function handleApiRequest(req, res) {
       p.hooks = (() => { try { return JSON.parse(p.hooks || '[]'); } catch { return []; } })();
       p.panels = (() => { try { return JSON.parse(p.panels || '[]'); } catch { return []; } })();
       p.settings_schema = (() => { try { return JSON.parse(p.settings_schema || '{}'); } catch { return {}; } })();
-      p.settings = getPluginSettings(p.id);
+      if (requirePermission(req, 'admin')) p.settings = getPluginSettings(p.id);
       p.loaded = _pluginManager ? _pluginManager.getLoadedPlugins().some(lp => lp.name === p.name) : false;
       return sendJson(res, p);
     }
@@ -13848,7 +13879,7 @@ function _collectMetrics() {
   return lines.join('\n') + '\n';
 }
 
-function _getApiDocs() {
+export function _getApiDocs() {
   return {
     openapi: '3.0.3',
     info: {
@@ -14138,22 +14169,22 @@ function _getApiDocs() {
       // Ecommerce
       { method: 'GET', path: '/api/ecommerce/configs', tag: 'Ecommerce', summary: 'List e-commerce configs', permission: 'admin' },
       { method: 'POST', path: '/api/ecommerce/configs', tag: 'Ecommerce', summary: 'Create e-commerce config', permission: 'admin' },
-      { method: 'GET', path: '/api/ecommerce/orders', tag: 'Ecommerce', summary: 'List orders', permission: 'view' },
+      { method: 'GET', path: '/api/ecommerce/orders', tag: 'Ecommerce', summary: 'List orders', permission: 'admin' },
       // CRM
-      { method: 'GET', path: '/api/crm/dashboard', tag: 'CRM', summary: 'CRM dashboard stats', permission: 'view' },
-      { method: 'GET', path: '/api/crm/customers', tag: 'CRM', summary: 'List customers', permission: 'view' },
+      { method: 'GET', path: '/api/crm/dashboard', tag: 'CRM', summary: 'CRM dashboard stats', permission: 'admin' },
+      { method: 'GET', path: '/api/crm/customers', tag: 'CRM', summary: 'List customers', permission: 'admin' },
       { method: 'POST', path: '/api/crm/customers', tag: 'CRM', summary: 'Create customer', permission: 'admin' },
-      { method: 'GET', path: '/api/crm/customers/:id', tag: 'CRM', summary: 'Get customer', permission: 'view' },
+      { method: 'GET', path: '/api/crm/customers/:id', tag: 'CRM', summary: 'Get customer', permission: 'admin' },
       { method: 'PUT', path: '/api/crm/customers/:id', tag: 'CRM', summary: 'Update customer', permission: 'admin' },
       { method: 'DELETE', path: '/api/crm/customers/:id', tag: 'CRM', summary: 'Archive customer', permission: 'admin' },
-      { method: 'GET', path: '/api/crm/orders', tag: 'CRM', summary: 'List CRM orders', permission: 'view' },
+      { method: 'GET', path: '/api/crm/orders', tag: 'CRM', summary: 'List CRM orders', permission: 'admin' },
       { method: 'POST', path: '/api/crm/orders', tag: 'CRM', summary: 'Create CRM order', permission: 'admin' },
-      { method: 'GET', path: '/api/crm/orders/:id', tag: 'CRM', summary: 'Get CRM order', permission: 'view' },
-      { method: 'GET', path: '/api/crm/orders/:id/margin', tag: 'CRM', summary: 'Order profitability (revenue, COGS, margin) with per-item breakdown', permission: 'view' },
+      { method: 'GET', path: '/api/crm/orders/:id', tag: 'CRM', summary: 'Get CRM order', permission: 'admin' },
+      { method: 'GET', path: '/api/crm/orders/:id/margin', tag: 'CRM', summary: 'Order profitability (revenue, COGS, margin) with per-item breakdown', permission: 'admin' },
       { method: 'POST', path: '/api/crm/orders/:id/products', tag: 'Shop', summary: 'Add a catalog product as an order line (deducts tracked stock)', permission: 'admin' },
       { method: 'POST', path: '/api/crm/orders/:id/dispatch', tag: 'Shop', summary: 'Dispatch an order\'s printable lines to the print queue', permission: 'admin' },
-      { method: 'GET', path: '/api/crm/margins/products', tag: 'CRM', summary: 'Margin per product, most profitable first', permission: 'view' },
-      { method: 'GET', path: '/api/crm/margins/summary', tag: 'CRM', summary: 'Overall margin totals plus by-month time series', permission: 'view' },
+      { method: 'GET', path: '/api/crm/margins/products', tag: 'CRM', summary: 'Margin per product, most profitable first', permission: 'admin' },
+      { method: 'GET', path: '/api/crm/margins/summary', tag: 'CRM', summary: 'Overall margin totals plus by-month time series', permission: 'admin' },
       { method: 'GET', path: '/api/shop/public/products', tag: 'Shop', summary: 'Public storefront: list active products (public-safe fields only)', permission: null },
       { method: 'POST', path: '/api/shop/public/orders', tag: 'Shop', summary: 'Public storefront: place an order (creates a pending CRM order)', permission: null },
       { method: 'GET', path: '/api/shop/products', tag: 'Shop', summary: 'List storefront products (with unit COGS and margin)', permission: 'view' },
@@ -14168,10 +14199,10 @@ function _getApiDocs() {
       { method: 'DELETE', path: '/api/crm/orders/:id/items/:itemId', tag: 'CRM', summary: 'Remove order item', permission: 'admin' },
       { method: 'POST', path: '/api/crm/orders/from-history/:printId?customer_id=', tag: 'CRM', summary: 'Create order from print history', permission: 'admin' },
       { method: 'POST', path: '/api/crm/orders/:id/invoice', tag: 'CRM', summary: 'Generate invoice from order', permission: 'admin' },
-      { method: 'GET', path: '/api/crm/invoices', tag: 'CRM', summary: 'List invoices', permission: 'view' },
+      { method: 'GET', path: '/api/crm/invoices', tag: 'CRM', summary: 'List invoices', permission: 'admin' },
       { method: 'PATCH', path: '/api/crm/invoices/:id/status', tag: 'CRM', summary: 'Update invoice status', permission: 'admin' },
-      { method: 'GET', path: '/api/crm/invoices/:id/html', tag: 'CRM', summary: 'Get printable invoice HTML', permission: 'view' },
-      { method: 'GET', path: '/api/crm/settings', tag: 'CRM', summary: 'Get CRM company settings', permission: 'view' },
+      { method: 'GET', path: '/api/crm/invoices/:id/html', tag: 'CRM', summary: 'Get printable invoice HTML', permission: 'admin' },
+      { method: 'GET', path: '/api/crm/settings', tag: 'CRM', summary: 'Get CRM company settings', permission: 'admin' },
       { method: 'PUT', path: '/api/crm/settings', tag: 'CRM', summary: 'Update CRM company settings', permission: 'admin' },
       // Slicer
       { method: 'GET', path: '/api/slicer/status', tag: 'Slicer', summary: 'Get slicer status + quality presets', permission: 'view' },

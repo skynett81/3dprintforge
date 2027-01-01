@@ -80,6 +80,14 @@ export class WebSocketHub {
           // Block unauthenticated messages
           if (!ws._authenticated) return;
 
+          // Server logs and raw MQTT traffic are admin-only, same as their
+          // REST counterparts (getRoutePermission in api-routes.js).
+          if (msg.type === 'subscribe_logs' || msg.type === 'subscribe_mqtt_debug') {
+            if (!hasPermission(ws._user?.permissions, 'admin')) {
+              ws.send(JSON.stringify({ type: 'error', data: { error: 'Forbidden', message: 'Permission denied: admin' } }));
+              return;
+            }
+          }
           if (msg.type === 'subscribe_logs') {
             ws._subscribedLogs = true;
             return;

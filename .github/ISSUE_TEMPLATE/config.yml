@@ -4,8 +4,8 @@ contact_links:
     url: https://github.com/skynett81/3dprintforge/discussions
     about: Ask questions, share setups, and discuss ideas with the community.
   - name: 🔒 Report a security vulnerability
-    url: https://github.com/skynett81/3dprintforge/security/advisories/new
-    about: Please report security issues privately — do NOT open a public issue.
+    url: https://github.com/skynett81/3dprintforge/blob/main/SECURITY.md
+    about: How to report a security issue, and what to leave out of a public report.
   - name: 📖 Documentation
     url: https://skynett81.github.io/3dprintforge/
     about: Setup guides, printer configuration, and feature docs.

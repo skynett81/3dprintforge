@@ -1,41 +1,30 @@
 # Security Policy
 
-3DPrintForge is a self-hosted dashboard for 3D printers. We take security seriously and welcome reports of vulnerabilities.
+3DPrintForge is a self-hosted dashboard for 3D printers.
+
+## Project Status
+
+**3DPrintForge is not under active development at the moment.** Reports are welcome and help other users, but do not expect a reply or a fix within any given time. Fixes may still be published when there is time for it, without any guarantee.
 
 ## Supported Versions
 
-Only the latest minor release receives security fixes. Patch releases are issued for both the current and the immediately previous minor where practical.
-
-| Version | Supported |
-|---------|-----------|
-| 1.1.x   | ✅ Active |
-| < 1.1   | ❌ Unsupported |
+Only the latest release receives fixes, if any are made. Older versions are not patched.
 
 ## Reporting a Vulnerability
 
-**Please do not open a public GitHub issue for security problems.**
+Report it as a GitHub issue: <https://github.com/skynett81/3dprintforge/issues>
 
-Send the details to: **skynett81@gmail.com** with the subject line `SECURITY: <short title>`.
+Please do not send reports by email.
 
-If the issue is sensitive, you may use GitHub's [private vulnerability reporting](https://github.com/skynett81/3dprintforge/security/advisories/new) flow instead.
+Issues are public. Never include passwords, access codes, tokens, printer serial numbers or personal data, and redact them from logs and screenshots.
 
 Include in your report:
 
 1. A concise description of the issue
 2. The version (`/api/system/info` shows it) and deployment type (Docker, systemd, Pterodactyl, etc.)
-3. Reproduction steps — a curl command or short script is ideal
-4. Impact — what an attacker can read, modify, or do
+3. How to reproduce it on a test installation
+4. Impact: what someone can read, modify, or do
 5. Any suggested fix or mitigation
-
-You will get an acknowledgement within **72 hours**. We aim to ship a fix within **14 days** for HIGH/CRITICAL findings and **30 days** for MEDIUM/LOW.
-
-## Disclosure Process
-
-1. We confirm the report and assign a severity (CRITICAL / HIGH / MEDIUM / LOW) following CVSS 3.1.
-2. We develop and test a fix on a private branch.
-3. We coordinate a release date with you. By default we credit reporters in the changelog and release notes — let us know if you want to remain anonymous.
-4. We publish the fix as a patch release.
-5. After roughly 7 days, we publish a GitHub Security Advisory describing the issue and the fix.
 
 ## Scope
 
@@ -62,7 +51,7 @@ This repo ships secure defaults but you should also:
 - Enable TOTP for every admin account (`Settings → Security → 2FA`).
 - Front the dashboard with HTTPS using a real certificate (Let's Encrypt). The default self-signed cert is fine for LAN-only use but breaks HSTS preload eligibility.
 - Set `TRUSTED_PROXIES` only if you actually run behind a reverse proxy. An unset value already declines to trust `X-Forwarded-For`.
-- Keep the auto-update enabled (`AUTO_UPDATE=true`) so patch releases reach you within the maintenance window.
+- Keep the auto-update enabled (`AUTO_UPDATE=true`) so you receive patch releases when they are published.
 - Review `data/dashboard.db` permissions — it contains hashed credentials and printer access codes. The default `0600` is correct.
 
 ## Acknowledgements
