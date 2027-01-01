@@ -1,0 +1,13 @@
+{
+  "name": "@3dprintforge/domutils-compat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "domutils 4 plus the domhandler helpers that domutils 3 re-exported",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "main": "index.js",
+  "peerDependencies": {
+    "domhandler": "^6.0.1",
+    "domutils-4": "npm:domutils@^4.1.2"
+  }
+}
