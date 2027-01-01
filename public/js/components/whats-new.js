@@ -10,40 +10,34 @@
 // procurement + scan/stocktake + reports, Print Guard upgrade, unified UI.
 // 5 = v1.1.25: order profitability/margins, storefront + product catalog,
 // order-to-queue fulfilment, PO shipment tracking, shopping list + auto-reorder.
+// 6 = v1.1.26: access control fixes, /v2 dashboard, built-in slicer, inventory.
 (function () {
   'use strict';
 
-  var VERSION = '5';
+  var VERSION = '6';
   var KEY = 'whatsnew-seen-v' + VERSION;
 
   var FEATURES = [
     {
-      icon: 'bi-graph-up-arrow',
-      title: 'Order profitability & margins',
-      desc: 'The CRM dashboard now shows revenue vs real cost of goods — margin and margin % per order, a margin-by-month chart and your most profitable products. Every order detail carries its own profitability card, using the actual filament cost.',
-      action: { label: 'Open', fn: function () { if (window.openPanel) { window.openPanel('crm-dashboard'); } } },
+      icon: 'bi-shield-check',
+      title: 'Stricter access control',
+      desc: 'Credentials, customers, orders and invoices are now for administrators only, and accounts without a role are read-only. Check that everyone who needs full access has the administrator role.',
     },
     {
-      icon: 'bi-shop',
-      title: 'Storefront & product catalog',
-      desc: 'A new Products catalog (Business → Products) with per-unit cost and live margin, and a customer-facing shop at /shop where visitors browse and order. Orders land straight in your CRM as pending, ready to price and produce.',
-      action: { label: 'Open', fn: function () { if (window.openPanel) { window.openPanel('shop-products'); } } },
+      icon: 'bi-speedometer2',
+      title: 'A new dashboard',
+      desc: 'Try the second dashboard at /v2, with a command palette, light and dark theme, richer print history and Print Guard per printer. This dashboard stays available.',
+      action: { label: 'Open', fn: function () { location.href = '/v2'; } },
     },
     {
-      icon: 'bi-printer',
-      title: 'Orders straight to the print queue',
-      desc: 'Add catalog products to an order, then dispatch its printable lines to the print queue in one click — stock is deducted and each line shows an "in queue" badge so you can track fulfilment from order to print.',
+      icon: 'bi-layers',
+      title: 'Built-in slicer',
+      desc: 'Slice models in the browser without any other program. It opens Bambu Studio and OrcaSlicer projects, uses the filament loaded in your printers and sends the print for you.',
     },
     {
-      icon: 'bi-truck',
-      title: 'Purchase order shipment tracking',
-      desc: 'Purchase orders gain a Shipped stage: record the carrier and tracking number and get a one-click Track link (PostNord, Posten, Bring, DHL, UPS, FedEx, GLS, USPS) between placing and receiving.',
-    },
-    {
-      icon: 'bi-cart-check',
-      title: 'Shopping list & auto-reorder',
-      desc: 'Turn low stock into a per-shop shopping basket — the cheapest supplier per material with buy links and totals. Or switch on Auto-reorder to have the server draft purchase orders (or notify you) automatically when filament drops below target.',
-      action: { label: 'Open', fn: function () { if (window.openPanel) { window.openPanel('filament'); } location.hash = '#filament'; } },
+      icon: 'bi-box-seam',
+      title: 'Full inventory',
+      desc: 'Keep track of parts as well as filament: stock, QR labels, stocktake, bills of material and build orders, linked to your models and shop products.',
     },
   ];
 

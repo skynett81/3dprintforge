@@ -41,7 +41,7 @@ body:
     attributes:
       label: 3DPrintForge version
       description: Shown in the startup banner or the UI footer.
-      placeholder: "e.g. 1.1.25"
+      placeholder: "e.g. 1.1.26"
     validations:
       required: true
   - type: input
