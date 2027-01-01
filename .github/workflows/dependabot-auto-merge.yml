@@ -2,9 +2,9 @@ name: Dependabot auto-merge
 
 # Minor, patch and security updates merge on their own once the branch rule's
 # required checks ("CI passed" and CodeQL) are green. Major updates wait for a
-# person, and so do minor updates of 0.x packages. This job never checks out or runs code from the pull request, which
-# is what makes pull_request_target safe here.
-on: pull_request_target
+# person, and so do minor updates of 0.x packages. Only Dependabot's own pull
+# requests get write access here; forks always run with a read-only token.
+on: pull_request
 
 permissions: {}
 

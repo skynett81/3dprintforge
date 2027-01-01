@@ -36,37 +36,73 @@ Thank you to the person who reported the first of these.
 
 ### New dashboard at `/v2`
 
-- A second, React-based dashboard on the same backend, with a command palette, light and dark theme, live status and a mobile layout
-- Included in the desktop apps and the Docker image. Other installations build it on the first start, which needs internet access and about 700 MB of free memory; `npm run build:web` does it by hand
-- Print history with model images, the real filament colours and cost
-- Print Guard per printer: live state, thresholds and an action for each event
-- A readable description and a troubleshooting link for Bambu error codes
+- A second, React-based dashboard on the same backend and API. The classic dashboard is still there
+- **Included everywhere:** it comes with the desktop apps and the Docker image. Other installations build it on the first start, which needs internet access and about 700 MB of free memory; `npm run build:web` does it by hand
+- **Navigation:** command palette, global search, pinned panels with Alt+1–9, a collapsible sidebar with live badges, and a menu for mobile
+- Light and dark theme, and a live status indicator for the whole fleet
+- **Print history:** the design name and preview image from Bambu Cloud, the filament colours the print really used, notes, cost and a 3D view
+- **Print Guard per printer:** live watch state, camera, AI detection, sensor graphs and a wall mode, with thresholds and an action for each event
+- **Bambu error codes** are explained in plain text, with a link to the right troubleshooting page
+- Panels load when you open them, so the first page is lighter
 
 ### Built-in slicer
 
-- Slice in the browser with no external program: multiple plates and objects, supports, multi-colour with a wipe tower, variable line width and a layer-by-layer preview
-- Opens 3MF projects from Bambu Studio and OrcaSlicer with their settings and colours
-- Reads build volume, nozzle and loaded filament from your printers, and sends the finished print to one or several
+Slice in the browser with the project's own engine. No external program is needed.
+
+**Prepare**
+- Several plates with an overview of all of them, multiple objects, automatic arranging, fill the bed with copies, and undo and redo
+- Move, rotate, scale and lay flat, an object list with parts, and a right-click menu
+- Settings per object, modifier, negative and support-blocker volumes, and variable layer height
+- Opens 3MF, STL, STEP and SVG. 3MF projects from Bambu Studio and OrcaSlicer keep their settings and part colours
+- Save and open whole projects (`.forgeproj`)
+
+**Print quality**
+- Variable-width walls (Arachne) for thin parts, and detection of overhangs and bridges
+- Infill: gyroid, honeycomb, cubic, adaptive cubic, triangles, Hilbert and concentric
+- Normal and tree supports with interface layers, brim, raft, skirt, ironing, fuzzy skin, vase mode and a hidden seam
+- Multi-colour printing with a wipe tower, purge volumes per colour pair, and the option to use the purged filament as infill
+- Printing one object at a time, with a collision check
+
+**Preview**
+- Layer by layer and move by move, coloured by feature, speed or fan
+- Time, filament and cost, split by feature and colour
+- Colour change at a chosen layer
+
+**Send**
+- G-code for Bambu, Klipper, Marlin and RepRapFirmware, chosen from the printer
+- Reads build volume, nozzle, temperature limits and loaded filament from your printers, and matches the colours with your spools
+- Warns about abrasive filament on a brass nozzle, temperatures the printer cannot reach, and filament that should be dried
+- Sends to one or several printers, or downloads the G-code
 
 ### Inventory
 
-- Parts, categories, stock, QR labels with camera scanning, stocktake, warranties and attachments
-- Bills of material and build orders, stock reservation and shopping lists, linked to the model library and your shop products
+- Parts, categories and stock, with QR labels you can scan with the camera
+- Bills of material and build orders, with stock reservation and a shopping list
+- Stocktake, warranties, attachments, CSV, and check-out of equipment to a person
+- Parts can be linked to the model library and to your shop products
 - OpenSpool and TigerTag filament tags
 
 ### For AI assistants
 
-- An MCP server lets Claude and other MCP clients read and control your printers and inventory, limited by the API key you give them
+- An MCP server lets Claude and other MCP clients read and control your printers and inventory, limited by the API key you give them. Start it with `npm run mcp`
+
+### Fixes
+
+- The project cost summary no longer fails with an error
+- Empty AMS slots no longer stop the print tracker
+- A new version of `/v2` shows up without clearing the browser cache
+- The Docker and NAS instructions pointed to an image that does not exist. They now describe how to build it
+- The documentation site builds again
 
 ### Updated platform
 
-- Electron 45, three.js 0.188, ssh2 2, Docusaurus 3.10 and every other dependency brought up to date
+- Every dependency is brought up to date, among them Electron 45, three.js 0.188, ssh2 2, Docusaurus 3.10, and Node.js 24 in Docker and the installers
 - Complete Norwegian translation, with an automatic check
-- The project cost summary no longer fails with an error
+- Every change is tested on Node.js 22 and 24, and now also as a Docker image and as a fresh installation
+- Small dependency updates are merged automatically when all checks pass
+- README, installation guide and documentation are updated, and there are guides for contributing and for reporting problems
 
 This release was tested with the automated test suite and a running server, but not against a physical printer after the dependency upgrades. Problems can be reported as [GitHub issues](https://github.com/skynett81/3dprintforge/issues).
-
----
 
 ## v1.1.25 — Shop & CRM storefront (2026-07-12)
 
