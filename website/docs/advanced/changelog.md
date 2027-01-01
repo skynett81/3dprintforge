@@ -40,9 +40,9 @@ Thank you to the person who reported the first of these.
 - **Included everywhere:** it comes with the desktop apps and the Docker image. Other installations build it on the first start, which needs internet access and about 700 MB of free memory; `npm run build:web` does it by hand
 - **Navigation:** command palette, global search, pinned panels with Alt+1–9, a collapsible sidebar with live badges, and a menu for mobile
 - Light and dark theme, and a live status indicator for the whole fleet
-- **Print history:** the design name and preview image from Bambu Cloud, the filament colours the print really used, notes, cost and a 3D view
+- **Print history:** the filament colours the print really used, notes and cost. Prints matched in Bambu Cloud also get the design name, preview image and a 3D view
 - **Print Guard per printer:** live watch state, camera, AI detection, sensor graphs and a wall mode, with thresholds and an action for each event
-- **Bambu error codes** are explained in plain text, with a link to the right troubleshooting page
+- **Bambu error codes** get a plain-text description where one is known, and a troubleshooting link
 - Panels load when you open them, so the first page is lighter
 
 ### Built-in slicer
@@ -53,7 +53,7 @@ Slice in the browser with the project's own engine. No external program is neede
 - Several plates with an overview of all of them, multiple objects, automatic arranging, fill the bed with copies, and undo and redo
 - Move, rotate, scale and lay flat, an object list with parts, and a right-click menu
 - Settings per object, modifier, negative and support-blocker volumes, and variable layer height
-- Opens 3MF, STL, STEP and SVG. 3MF projects from Bambu Studio and OrcaSlicer keep their settings and part colours
+- Opens 3MF, STL, OBJ, STEP and SVG. 3MF projects from Bambu Studio and OrcaSlicer keep their part colours and main print settings (layers, walls, infill, line widths, seam, brim and skirt)
 - Save and open whole projects (`.forgeproj`)
 
 **Print quality**
@@ -65,7 +65,7 @@ Slice in the browser with the project's own engine. No external program is neede
 
 **Preview**
 - Layer by layer and move by move, coloured by feature, speed or fan
-- Time, filament and cost, split by feature and colour
+- Time, filament and cost, with time and filament per feature and filament per colour
 - Colour change at a chosen layer
 
 **Send**
@@ -99,7 +99,7 @@ Slice in the browser with the project's own engine. No external program is neede
 - Every dependency is brought up to date, among them Electron 45, three.js 0.188, ssh2 2, Docusaurus 3.10, and Node.js 24 in Docker and the installers
 - Complete Norwegian translation, with an automatic check
 - Every change is tested on Node.js 22 and 24, and now also as a Docker image and as a fresh installation
-- Small dependency updates are merged automatically when all checks pass
+- Minor and patch dependency updates are merged automatically when all checks pass
 - README, installation guide and documentation are updated, and there are guides for contributing and for reporting problems
 
 This release was tested with the automated test suite and a running server, but not against a physical printer after the dependency upgrades. Problems can be reported as [GitHub issues](https://github.com/skynett81/3dprintforge/issues).

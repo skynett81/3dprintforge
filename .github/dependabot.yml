@@ -103,6 +103,9 @@ updates:
       - "automated"
     commit-message:
       prefix: "ci"
+    ignore:
+      # Runs with write access in dependabot-auto-merge.yml, so a person updates it
+      - dependency-name: "dependabot/fetch-metadata"
     groups:
       actions:
         patterns: ["*"]

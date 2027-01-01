@@ -63,6 +63,8 @@ describe('buildNativeSettings', () => {
     assert.equal(buildNativeSettings({ infill_pattern: 'cubic' }).infillPattern, 'cubic');
     assert.equal(buildNativeSettings({ infill_pattern: 'honeycomb' }).infillPattern, 'honeycomb');
     assert.equal(buildNativeSettings({ infill_pattern: 'gyroid' }).infillPattern, 'gyroid');
+    assert.equal(buildNativeSettings({ infill_pattern: 'lightning' }).infillPattern, 'lightning');
+    assert.equal(buildNativeSettings({ infill_pattern: 'crosshatch' }).infillPattern, 'crosshatch');
     assert.equal(buildNativeSettings({ infill_pattern: 'tri-hexagon' }).infillPattern, 'triangles');
     assert.equal(buildNativeSettings({ infill_density: 0.3 }).infillDensity, 0.3);
   });

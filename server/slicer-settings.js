@@ -126,6 +126,7 @@ const NATIVE_PATTERN = {
   triangles: 'triangles', 'tri-hexagon': 'triangles', star: 'triangles',
   line: 'lines', lines: 'lines', concentric: 'concentric',
   gyroid: 'gyroid', zigzag: 'lines', hilbert: 'hilbert',
+  lightning: 'lightning', crosshatch: 'crosshatch',
 };
 
 /**
