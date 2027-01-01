@@ -47,7 +47,7 @@ description: En kraftig, selvdriftet dashboard for alle dine 3D-printere
 
 ### Nytt i v1.1.26
 
-- **Sikkerhet** — innloggingsdata, kunder, ordrer og feilsøkingslogg er bare for administratorer, og kontoer uten rolle kan bare lese. Les [endringsloggen](project/changelog.md) før du oppgraderer
+- **Sikkerhet** — innloggingsdata, kunder, ordrer og MQTT-feilsøkingsloggen er bare for administratorer, og kontoer uten rolle kan bare lese. Les [endringsloggen](project/changelog.md) før du oppgraderer
 - **Nytt dashbord på `/v2`** — kommandopalett, lyst og mørkt tema, mobilvisning og utskriftshistorikk med bilder og kostnad
 - **Innebygd slicer** — flere plater, støtte, avtørkingstårn og lagvisning, og åpner prosjekter fra Bambu Studio og OrcaSlicer
 - **Lager** — deler, QR-etiketter, varetelling, garantier og vedlegg

@@ -18,18 +18,20 @@ export function webIsCurrent(out = OUT, want = version) {
   catch { return false; }
 }
 
-function npm(args) {
-  const r = spawnSync('npm', ['--prefix', 'frontend', ...args], {
-    cwd: ROOT, stdio: ['ignore', 'inherit', 'inherit'], shell: process.platform === 'win32',
-  });
-  if (r.status !== 0) throw new Error(`npm ${args[0]} failed`);
+function run(what, cmd, args, opts = {}) {
+  const r = spawnSync(cmd, args, { cwd: ROOT, stdio: ['ignore', 'inherit', 'inherit'], ...opts });
+  if (r.status !== 0) throw new Error(`${what} failed`);
 }
 
 function build() {
   // The build tools are devDependencies, also when NODE_ENV is production
-  npm(['ci', '--include=dev', '--no-audit', '--no-fund']);
+  run('npm ci', 'npm', ['--prefix', 'frontend', 'ci', '--include=dev', '--no-audit', '--no-fund'],
+    { shell: process.platform === 'win32' });
   try {
-    npm(['exec', '--', 'vite', 'build', 'frontend', '--outDir', TMP, '--emptyOutDir']);
+    // Never through a shell: it would split a path with spaces, and Vite empties
+    // the folder it is given
+    run('vite build', process.execPath, [join(ROOT, 'frontend', 'node_modules', 'vite', 'bin', 'vite.js'),
+      'build', 'frontend', '--outDir', TMP, '--emptyOutDir']);
     writeFileSync(join(TMP, MARK), version + '\n');
     // Replace the old build only once the new one is complete
     rmSync(OUT, { recursive: true, force: true });

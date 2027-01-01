@@ -49,7 +49,7 @@ description: A powerful, self-hosted dashboard for all your 3D printers
 
 ### New in v1.1.26
 
-- **Security** — credentials, customers, orders and the debug log are for administrators only, and accounts without a role are read-only. Read the [release notes](https://github.com/skynett81/3dprintforge/releases/tag/v1.1.26) before upgrading
+- **Security** — credentials, customers, orders and the MQTT debug log are for administrators only, and accounts without a role are read-only. Read the [release notes](https://github.com/skynett81/3dprintforge/releases/tag/v1.1.26) before upgrading
 - **New dashboard at `/v2`** — command palette, light and dark theme, mobile layout, and print history with images and cost
 - **Built-in slicer** — multiple plates, supports, wipe tower and layer preview, and opens Bambu Studio and OrcaSlicer projects
 - **Inventory** — parts, QR labels, stocktake, warranties and attachments

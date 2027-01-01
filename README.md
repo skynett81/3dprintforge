@@ -40,7 +40,7 @@ All captured in demo mode (`npm run demo`) — three simulated printers, no hard
 - **MCP server** — read and control your printers and inventory from any MCP client, limited by the permissions of the API key you give it (`npm run mcp`)
 - **7 notification channels** — Telegram, Discord, Email, Webhook, ntfy, Pushover, SMS
 - **17 brands, over 90 printer models** — Bambu Lab, Snapmaker, Prusa, Creality, Elegoo, Voron, RatRig, QIDI, Sovol, Anycubic, BIQU, Kywoo, Mingda, Tronxy, Two Trees, AnkerMake, FlashForge, plus any Klipper/Moonraker, OctoPrint, Duet/RRF or Repetier-Server host
-- **Security hardened** — role-based access control where credentials, customer data and logs are for administrators only, scrypt passwords, TOTP 2FA, CSRF, CSP, HSTS, rate limiting, SSRF guards, path-traversal containment, TOFU cert pinning. Every change is checked with CodeQL, and dependencies are kept up to date with Dependabot
+- **Security hardened** — role-based access control where credentials, customer data and the MQTT debug log are for administrators only, scrypt passwords, TOTP 2FA, CSRF, CSP, HSTS, rate limiting, SSRF guards, path-traversal containment, TOFU cert pinning. Every change is checked with CodeQL, and dependencies are kept up to date with Dependabot
 - **1000+ API endpoints** — full REST API with OpenAPI docs at `/api/docs`
 - **English and Norwegian** — both the application and the documentation site
 - **Docusaurus documentation** — available at `/docs/` and on GitHub Pages
@@ -422,7 +422,7 @@ BAMBU_AUTH_PASSWORD=your-password BAMBU_AUTH_USERNAME=admin npm start
 
 ### Roles
 
-Printer credentials, user accounts, API keys, backups, customers, orders, invoices and debug logs are for administrators only. An account with the `view` permission can watch printers but not change anything, and an account without a role is read-only.
+Printer credentials, user accounts, API keys, backups, customers, orders, invoices and the MQTT debug log are for administrators only. An account with the `view` permission can watch printers but not change anything, and an account without a role is read-only.
 
 > **Upgrading from 1.1.25 or older?** Accounts without a role used to get full access, and accounts with only `view` could read credentials. See the [1.1.26 release notes](https://github.com/skynett81/3dprintforge/releases/tag/v1.1.26) for what to check and replace.
 
