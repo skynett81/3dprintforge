@@ -191,7 +191,7 @@ export class Updater {
     const method = this._environment;
 
     if (method === 'docker') {
-      throw new Error('Docker detected. Run: docker compose pull && docker compose up -d');
+      throw new Error('Docker detected. Run: git pull && docker compose up -d --build');
     }
 
     if (this.isAnyPrinterPrinting()) {

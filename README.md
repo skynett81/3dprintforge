@@ -22,7 +22,7 @@ All captured in demo mode (`npm run demo`) — three simulated printers, no hard
 | | |
 |---|---|
 | ![React /v2 dashboard](docs/project/v2-dashboard.png)<br>**/v2 React dashboard** — fleet overview, live jobs | ![Filament inventory](docs/project/filament-inventory.png)<br>**Filament** — spools, stock health, active filament per printer |
-| ![Model Forge](docs/project/model-forge.png)<br>**Model Forge** — 51 parametric model generators | ![Analytics](docs/project/analytics.png)<br>**Analytics** — prints, success rate, filament and server stats |
+| ![Model Forge](docs/project/model-forge.png)<br>**Model Forge** — 51 built-in model tools | ![Analytics](docs/project/analytics.png)<br>**Analytics** — prints, success rate, filament and server stats |
 
 ---
 
@@ -30,22 +30,22 @@ All captured in demo mode (`npm run demo`) — three simulated printers, no hard
 
 - **Real-time monitoring** — live temperature gauges, sparkline graphs, print progress, 3D model preview
 - **Multi-printer** — manage all your printers from one dashboard with instant switching
-- **Two dashboards** — the classic zero-framework dashboard, plus a modern React dashboard at `/v2` (same backend and API)
+- **Two dashboards** — the classic zero-framework dashboard, plus a React dashboard at `/v2` with a command palette, light and dark theme and a mobile layout (same backend and API)
 - **Print Guard** — automatic protection using xcam + 5 sensor monitors (temp, filament, fan, stall, errors)
 - **Print Queue** — multi-printer dispatch with load balancing and pre-print filament checks
 - **Inventory system** — spools, stock ledger, suppliers, purchase orders, BOM, QR labels, stocktake, reorder engine, warranty/attachments, HueForge TD, CSV import, Spoolman + SpoolmanDB sync
 - **Shop & CRM** — built-in public storefront (`/shop`), customer orders, invoices, and per-product margin/COGS analytics
-- **Slicer Studio** — built-in pure-JS native slicing engine + Slicer Bridge to OrcaSlicer/BambuStudio/Snapmaker Orca CLI, with a profile system, Three.js viewport, and FTPS/upload-to-printer
-- **Model Forge** — 50 parametric 3D generators across 8 categories: organization (Gridfinity, storage boxes, cable labels), mechanical (gears, pulleys, springs, hinges, snap-fits), printer (spool adapters, cable chains, first-layer tests, nozzle storage), home (hooks, clips, pots, organizers, wall plates, lidded boxes), tech (phone/headphone stands, VESA mounts, Raspberry Pi cases, battery holders), creative (voronoi, topographic maps, 3D QR, shapes, honeycomb, dice towers, miniature bases)
-- **MCP server** — control your printer fleet and inventory from Claude (or any MCP client) via the Model Context Protocol
+- **Built-in slicer** — slice in the browser at `/v2` with multiple plates, supports, wipe tower, variable line width and a layer preview; opens Bambu Studio and OrcaSlicer 3MF projects with their settings. Slicer Bridge to the OrcaSlicer, Bambu Studio and Snapmaker Orca CLI is still available
+- **Model Forge** — 51 built-in 3D tools across 8 categories: organization (Gridfinity, storage boxes, cable labels), mechanical (gears, pulleys, springs, hinges, snap-fits), printer (spool adapters, cable chains, first-layer tests, nozzle storage), home (hooks, clips, pots, organizers, wall plates, lidded boxes), tech (phone/headphone stands, VESA mounts, Raspberry Pi cases, battery holders), creative (voronoi, topographic maps, 3D QR, shapes, honeycomb, dice towers, miniature bases)
+- **MCP server** — read and control your printers and inventory from any MCP client, limited by the permissions of the API key you give it (`npm run mcp`)
 - **7 notification channels** — Telegram, Discord, Email, Webhook, ntfy, Pushover, SMS
-- **17 brands / 93 models** — Bambu Lab, Snapmaker, Prusa, Creality, Elegoo, Voron, RatRig, QIDI, Sovol, Anycubic, BIQU, Kywoo, Mingda, Tronxy, Two Trees, AnkerMake, FlashForge, plus any Klipper/Moonraker, OctoPrint, Duet/RRF or Repetier-Server host
-- **Security hardened** — role-based access control (scrypt auth, RBAC), CSRF, CSP, HSTS, rate limiting, SSRF guards, path-traversal containment, TOFU cert pinning. CodeQL code scanning and Dependabot clean
+- **17 brands, over 90 printer models** — Bambu Lab, Snapmaker, Prusa, Creality, Elegoo, Voron, RatRig, QIDI, Sovol, Anycubic, BIQU, Kywoo, Mingda, Tronxy, Two Trees, AnkerMake, FlashForge, plus any Klipper/Moonraker, OctoPrint, Duet/RRF or Repetier-Server host
+- **Security hardened** — role-based access control where credentials, customer data and logs are for administrators only, scrypt passwords, TOTP 2FA, CSRF, CSP, HSTS, rate limiting, SSRF guards, path-traversal containment, TOFU cert pinning. Every change is checked with CodeQL, and dependencies are kept up to date with Dependabot
 - **1000+ API endpoints** — full REST API with OpenAPI docs at `/api/docs`
-- **English UI** — entire application in English, documentation site available in English and Norwegian
+- **English and Norwegian** — both the application and the documentation site
 - **Docusaurus documentation** — available at `/docs/` and on GitHub Pages
 - **No web framework** — vanilla HTML/CSS/JS classic frontend, React only for the `/v2` dashboard, Node.js 22+ backend with 16 npm dependencies and the built-in SQLite
-- **Desktop app (Electron)** — optional native desktop build for Linux (AppImage, deb, rpm, Flatpak, tar.gz), Windows, macOS with system tray, native notifications, auto-updater, and auto-start at login
+- **Desktop app (Electron)** — optional native desktop build for Linux (AppImage, deb, rpm, tar.gz), Windows and macOS (Apple silicon) with system tray, native notifications, auto-updater, and auto-start at login
 
 ---
 
@@ -110,9 +110,9 @@ All captured in demo mode (`npm run demo`) — three simulated printers, no hard
 | Platform | Support |
 |----------|---------|
 | Linux (Ubuntu, Debian, Fedora, etc.) | Full support |
-| macOS | Full support |
-| Windows | Works with Node.js, no install script |
-| Docker | Full support (`network_mode: host` required) |
+| macOS | Full support; desktop app for Apple silicon |
+| Windows | [Installer and portable app](https://github.com/skynett81/3dprintforge/releases/latest), or Node.js without an install script |
+| Docker | Full support (`network_mode: host` required), image built locally |
 | Pterodactyl / wisp.gg | Egg file included |
 
 ---
@@ -154,6 +154,7 @@ For a terminal-based install instead:
 git clone https://github.com/skynett81/3dprintforge.git
 cd 3dprintforge
 npm install
+npm run build:web                     # the /v2 dashboard
 cp config.example.json config.json
 ```
 
@@ -283,16 +284,23 @@ cd 3dprintforge
 
 ### Option 10: Unraid / TrueNAS / NAS
 
-Use the Docker method with the Unraid Community Applications template or TrueNAS TrueCharts:
+There is no published image, so build it once on the NAS (or on another machine with the same CPU type) and run it:
 
 ```bash
+git clone https://github.com/skynett81/3dprintforge.git
+cd 3dprintforge
+docker build -t 3dprintforge .
+
+mkdir -p /mnt/user/appdata/3dprintforge
+cp config.example.json /mnt/user/appdata/3dprintforge/config.json   # edit with your printer details
+
 docker run -d --name 3dprintforge \
   --network host \
   -v /mnt/user/appdata/3dprintforge/data:/app/data \
   -v /mnt/user/appdata/3dprintforge/config.json:/app/config.json \
   -v /mnt/user/appdata/3dprintforge/certs:/app/certs \
   --restart unless-stopped \
-  ghcr.io/skynett81/3dprintforge:latest
+  3dprintforge
 ```
 
 ---
@@ -412,6 +420,14 @@ BAMBU_AUTH_PASSWORD=your-password BAMBU_AUTH_USERNAME=admin npm start
 
 ---
 
+### Roles
+
+Printer credentials, user accounts, API keys, backups, customers, orders, invoices and debug logs are for administrators only. An account with the `view` permission can watch printers but not change anything, and an account without a role is read-only.
+
+> **Upgrading from 1.1.25 or older?** Accounts without a role used to get full access, and accounts with only `view` could read credentials. See the [1.1.26 release notes](https://github.com/skynett81/3dprintforge/releases/tag/v1.1.26) for what to check and replace.
+
+---
+
 ## Notifications
 
 Configure in **Settings > Notifications** in the dashboard:
@@ -434,17 +450,19 @@ Events for print status, printer errors, maintenance, queue, drying, and filamen
 
 The dashboard checks for updates automatically (every 6 hours). When a new version is available, a toast notification appears.
 
+Read the [release notes](https://github.com/skynett81/3dprintforge/releases) and take a backup first.
+
 **From the dashboard:** Click "View details" on the toast or go to Settings > System > Update Now.
 
 **Manual (git):**
 ```bash
-git pull && npm install
+git pull && npm install && npm run build:web
 # Restart the server
 ```
 
 **Docker:**
 ```bash
-docker compose pull && docker compose up -d
+git pull && docker compose up -d --build
 ```
 
 ---
@@ -473,14 +491,21 @@ More detail, including where data lives and how to read the logs:
 - **[Architecture](docs/project/architecture.md)** — stack, modules, components, project structure
 - **[Changelog](docs/project/changelog.md)** — version history
 - **[Security](docs/system/security.md)** — authentication, encryption, rate limiting, SSRF guards
+- **[Security policy](SECURITY.md)** — supported versions and how to report a problem
 - **[Installation Guide](INSTALL.md)** — detailed step-by-step install instructions
 - **[Docusaurus Docs](website/)** — full documentation site at `/docs/` and [GitHub Pages](https://skynett81.github.io/3dprintforge/)
 
 ---
 
+## Project Status
+
+3DPrintForge is not under active development at the moment. Reports and contributions are welcome, but do not expect a reply or a fix within any given time. Report problems, including security problems, as [GitHub issues](https://github.com/skynett81/3dprintforge/issues), and leave out passwords, access codes, tokens and personal data.
+
+---
+
 ## Contributing
 
-Contributions are very welcome — bug reports, features, printer integrations,
+Contributions are welcome — bug reports, features, printer integrations,
 translations, and docs. See **[CONTRIBUTING.md](CONTRIBUTING.md)** for the full
 guide, and please follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 

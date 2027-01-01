@@ -1,3 +1,11 @@
+# The /v2 dashboard is built in its own stage, so its tools stay out of the image
+FROM node:24-slim AS web
+WORKDIR /app
+COPY package.json ./
+COPY scripts/build-web.js scripts/
+COPY frontend frontend
+RUN mkdir -p public && node scripts/build-web.js
+
 FROM node:24-slim
 
 # curl is used for the Bambu Cloud authenticator-2FA sign-in: that endpoint is
@@ -13,6 +21,7 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 
 COPY . .
+COPY --from=web /app/public/v2 public/v2
 
 RUN mkdir -p data data/uploads data/library data/model-cache data/history-models data/toolpath-cache certs
 

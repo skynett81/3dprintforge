@@ -1,4 +1,5 @@
 import {themes as prismThemes} from 'prism-react-renderer';
+import { version as appVersion } from '../package.json';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 
@@ -170,7 +171,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `3DPrintForge v1.1.20 — ${new Date().getFullYear()}`,
+      copyright: `3DPrintForge v${appVersion} — ${new Date().getFullYear()}`,
     },
     prism: {
       theme: prismThemes.github,

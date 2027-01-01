@@ -37,13 +37,21 @@ description: En kraftig, selvdriftet dashboard for alle dine 3D-printere
 - **Achievements** — 18 verdens landemerker som milepæler for filamentforbruk med XP-progresjon
 - **Varsler** — 7 kanaler (Telegram, Discord, e-post, ntfy, Pushover, SMS, webhook)
 - **Multi-printer, multi-brand** — Bambu Lab (MQTT), PrusaLink, OctoPrint, Creality, Elegoo, AnkerMake, Voron, RatRig, QIDI, Snapmaker og alle Klipper/Moonraker-printere
-- **Snapmaker dyp integrasjon** — NFC-filament, defektdeteksjon AI, timelapse, kalibrering, luftrenser og strommaler
+- **Snapmaker dyp integrasjon** — NFC-filament, defektdeteksjon AI, timelapse, kalibrering, luftrenser og strømmåler
 - **Printer-capabilities** — per-merke konfigurasjon for filtilgang, kamera og funksjoner
-- **Filbibliotek** — 3MF/STL/gcode-bibliotek med thumbnails, kategorier, tags, 3D-forhandsvisning, Send to Printer og Add to Queue
+- **Filbibliotek** — 3MF/STL/gcode-bibliotek med thumbnails, kategorier, tags, 3D-forhåndsvisning, Send to Printer og Add to Queue
 - **Remote Access** — Cloudflare Tunnel for sikker fjerntilgang uten port-forwarding
 - **PWA** — installerbar webapp med push-varsler
-- **Engelsk UI** — hele applikasjonen pa engelsk, dokumentasjon tilgjengelig pa norsk og engelsk
-- **Selvdriftet** — ingen sky-avhengighet, dine data pa din maskin
+- **Norsk og engelsk** — både applikasjonen og dokumentasjonen
+- **Selvdriftet** — ingen sky-avhengighet, dine data på din maskin
+
+### Nytt i v1.1.26
+
+- **Sikkerhet** — innloggingsdata, kunder, ordrer og feilsøkingslogg er bare for administratorer, og kontoer uten rolle kan bare lese. Les [endringsloggen](project/changelog.md) før du oppgraderer
+- **Nytt dashbord på `/v2`** — kommandopalett, lyst og mørkt tema, mobilvisning og utskriftshistorikk med bilder og kostnad
+- **Innebygd slicer** — flere plater, støtte, avtørkingstårn og lagvisning, og åpner prosjekter fra Bambu Studio og OrcaSlicer
+- **Lager** — deler, QR-etiketter, varetelling, garantier og vedlegg
+- **MCP-server** — KI-assistenter kan lese og styre printere og lager, innenfor rettighetene til API-nøkkelen
 
 ### Nytt i v1.1.24
 

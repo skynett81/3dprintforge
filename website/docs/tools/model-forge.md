@@ -1,12 +1,12 @@
 ---
 sidebar_position: 7
 title: Model Forge
-description: 17 built-in parametric 3D tools — sign maker, lithophane, storage box, text plate, keychain, cable label, relief, stencil, NFC tags, 3MF converter, calibration, lattice, multi-color, vase, threads, texture, and 3MF validator
+description: Built-in 3D tools, including sign maker, lithophane, storage box, text plate, keychain, cable label, relief, stencil, NFC tags, 3MF converter, calibration, lattice, multi-color, vase, threads, texture, and 3MF validator
 ---
 
 # Model Forge
 
-Model Forge is a suite of 17 parametric design tools built into 3DPrintForge. Create custom 3D-printable models directly in the dashboard — no external CAD software required.
+Model Forge is a suite of 51 built-in 3D tools. This page describes some of them. Create custom 3D-printable models directly in the dashboard — no external CAD software required.
 
 Go to: **https://localhost:3443/#model-forge**
 

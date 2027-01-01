@@ -40,7 +40,7 @@
     "electron:build:linux": "npm run build:web && electron-builder --linux",
     "electron:build:mac": "npm run build:web && electron-builder --mac",
     "electron:build:win": "npm run build:web && electron-builder --win",
-    "build:web": "npm --prefix frontend install --no-audit --no-fund && npm --prefix frontend run build",
+    "build:web": "node scripts/build-web.js --force",
     "web:dev": "npm --prefix frontend run dev",
     "web:test": "npm --prefix frontend test",
     "mcp": "node server/mcp-server.js"

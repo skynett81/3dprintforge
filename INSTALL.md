@@ -8,7 +8,7 @@ Step-by-step guide for installing 3DPrintForge on your system.
 
 | Requirement | Version | Notes |
 |-------------|---------|-------|
-| **Node.js** | 22.0+ | Required — uses built-in SQLite (SQLite (innebygd)) |
+| **Node.js** | 22.0+ | Required — uses built-in SQLite  |
 | **npm** | Included with Node.js | Package manager |
 | **ffmpeg** | Any recent version | Optional — only needed for camera livestream |
 | **git** | Any recent version | For cloning and auto-updates |
@@ -106,6 +106,7 @@ The CLI installer will:
 git clone https://github.com/skynett81/3dprintforge.git
 cd 3dprintforge
 npm install
+npm run build:web
 ```
 
 ### Create config file
@@ -218,6 +219,7 @@ Try the full dashboard without a real printer:
 git clone https://github.com/skynett81/3dprintforge.git
 cd 3dprintforge
 npm install
+npm run build:web
 npm run demo
 ```
 
@@ -355,6 +357,7 @@ The dashboard checks for updates every 6 hours. When a new version is available,
 cd 3dprintforge
 git pull
 npm install
+npm run build:web
 # Restart the server or service
 sudo systemctl restart 3dprintforge
 ```
@@ -362,8 +365,8 @@ sudo systemctl restart 3dprintforge
 ### Docker
 
 ```bash
-docker compose pull
-docker compose up -d
+git pull
+docker compose up -d --build
 ```
 
 ### Pterodactyl

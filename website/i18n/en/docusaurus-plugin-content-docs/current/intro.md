@@ -12,13 +12,13 @@ description: A powerful, self-hosted dashboard for all your 3D printers
 
 ## What is 3DPrintForge?
 
-3DPrintForge connects to your printers via MQTT (Bambu Lab), PrusaLink (Prusa), OctoPrint REST API (Ender 3, Prusa MK3, Anycubic, Artillery), SACP binary protocol (Snapmaker J1, Artisan), Snapmaker 2.0 HTTP API (A150-A350), or Moonraker WebSocket (Snapmaker U1, Voron, Creality, Elegoo, AnkerMake, QIDI, RatRig and other Klipper printers) over LAN. Sync models and print history via Bambu Cloud, Snapmaker Cloud, or fetch data directly from your printer. The built-in **Model Forge** provides 17 parametric design tools so you can create custom models without leaving the dashboard. **Snapmaker U1** is supported with deep integration including NFC filament (auto-synced to inventory), AI defect detection with probability logging, entangle detection, timelapse with frame capture, flow calibration with K-value trends, purifier, and power monitoring.
+3DPrintForge connects to your printers via MQTT (Bambu Lab), PrusaLink (Prusa), OctoPrint REST API (Ender 3, Prusa MK3, Anycubic, Artillery), SACP binary protocol (Snapmaker J1, Artisan), Snapmaker 2.0 HTTP API (A150-A350), or Moonraker WebSocket (Snapmaker U1, Voron, Creality, Elegoo, AnkerMake, QIDI, RatRig and other Klipper printers) over LAN. Sync models and print history via Bambu Cloud, Snapmaker Cloud, or fetch data directly from your printer. The built-in **Model Forge** provides 51 built-in 3D tools so you can create custom models without leaving the dashboard. **Snapmaker U1** is supported with deep integration including NFC filament (auto-synced to inventory), AI defect detection with probability logging, entangle detection, timelapse with frame capture, flow calibration with K-value trends, purifier, and power monitoring.
 
 ### Key features
 
 - **Live dashboard** — real-time temperature, progress, camera, AMS status with LIVE indicator
 - **3D model viewing** — 3MFConsortium 3mfViewer for 3MF files, gcode toolpath viewer with per-layer colours, Three.js-based rendering
-- **Model Forge** — 17 parametric design tools: Sign Maker, Lithophane, Storage Box, Text Plate, Keychain, Cable Label, Image Relief, Stencil, NFC Filament Tag, 3MF Converter, Calibration Tools, Lattice Structure, Multi-Color, Advanced Vase, Threads & Joints, Texture Surface, and 3MF Validator
+- **Model Forge** — 51 built-in 3D tools, including Sign Maker, Lithophane, Storage Box, Text Plate, Keychain, Cable Label, Image Relief, Stencil, NFC Filament Tag, 3MF Converter, Calibration Tools, Lattice Structure, Multi-Color, Advanced Vase, Threads & Joints, Texture Surface, and 3MF Validator
 - **G-code Analyzer** — full G-code analysis with estimated print time, filament usage, layer stats, and 3D toolpath viewer
 - **AdminLTE 4** — modern dashboard framework with treeview sidebar and responsive design
 - **CRM system** — customers, orders, invoices, company settings with history integration
@@ -44,8 +44,16 @@ description: A powerful, self-hosted dashboard for all your 3D printers
 - **File library** — 3MF/STL/gcode library with thumbnails, categories, tags, 3D preview, Send to Printer and Add to Queue
 - **Remote access** — Cloudflare Tunnel integration for secure access from anywhere
 - **PWA** — installable Progressive Web App with push notifications
-- **English UI** — entire application in English, documentation available in English and Norwegian
+- **English and Norwegian** — both the application and the documentation
 - **Self-hosted** — no cloud dependency, your data on your machine
+
+### New in v1.1.26
+
+- **Security** — credentials, customers, orders and the debug log are for administrators only, and accounts without a role are read-only. Read the [release notes](https://github.com/skynett81/3dprintforge/releases/tag/v1.1.26) before upgrading
+- **New dashboard at `/v2`** — command palette, light and dark theme, mobile layout, and print history with images and cost
+- **Built-in slicer** — multiple plates, supports, wipe tower and layer preview, and opens Bambu Studio and OrcaSlicer projects
+- **Inventory** — parts, QR labels, stocktake, warranties and attachments
+- **MCP server** — AI assistants can read and control printers and inventory, within the permissions of the API key
 
 ### New in v1.1.24
 

@@ -54,11 +54,39 @@ jobs:
           npm ci
           npm run build
 
+  # The image must start, answer and include the /v2 dashboard
+  docker:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and start the image
+        run: |
+          docker build -t 3dprintforge .
+          docker run -d --name app --network host -e BAMBU_DEMO=true 3dprintforge
+          for i in $(seq 1 30); do curl -skfL http://localhost:3000/api/health && break; sleep 2; done
+          curl -skfL http://localhost:3000/v2/ | grep -q '/v2/assets/' || { docker logs app; exit 1; }
+
+  # A plain git install builds /v2 by itself on the first start
+  install:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install, start and wait for /v2
+        run: |
+          npm ci --omit=dev --ignore-scripts
+          cp config.example.json config.json
+          BAMBU_DEMO=true node server/index.js > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -skfL http://localhost:3000/v2/ | grep -q '/v2/assets/' && exit 0; sleep 2; done
+          cat server.log; exit 1
+
   # One stable check name for the branch rule, whatever the matrix looks like
   ci-passed:
     name: CI passed
     if: always()
-    needs: [test, docs]
+    needs: [test, docs, docker, install]
     runs-on: ubuntu-24.04
     steps:
       - name: Require every job to succeed

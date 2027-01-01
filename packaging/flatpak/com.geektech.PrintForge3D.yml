@@ -28,14 +28,14 @@ modules:
     buildsystem: simple
     build-commands:
       - mkdir -p /app/3dprintforge
-      - cp -r 3dprintforge-1.1.18/* /app/3dprintforge/
+      - cp -r 3dprintforge-1.1.26/* /app/3dprintforge/
       - install -Dm755 launcher.sh /app/bin/3dprintforge
       - install -Dm644 com.geektech.PrintForge3D.desktop /app/share/applications/com.geektech.PrintForge3D.desktop
       - install -Dm644 icon.png /app/share/icons/hicolor/256x256/apps/com.geektech.PrintForge3D.png
       - install -Dm644 com.geektech.PrintForge3D.metainfo.xml /app/share/metainfo/com.geektech.PrintForge3D.metainfo.xml
     sources:
       - type: archive
-        path: ../../dist-electron/3dprintforge-1.1.18.tar.gz
+        path: ../../dist-electron/3dprintforge-1.1.26.tar.gz
         strip-components: 0
       - type: file
         path: launcher.sh

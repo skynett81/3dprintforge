@@ -44,6 +44,7 @@ cd 3dprintforge
 
 # 2. Install dependencies
 npm install
+npm run build:web
 
 # 3. Start the dashboard
 npm start
@@ -86,6 +87,7 @@ sudo systemctl status 3dprintforge
 ```bash
 git pull
 npm install
+npm run build:web
 npm start
 ```
 

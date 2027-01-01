@@ -67,6 +67,7 @@ ensure_deps() {
     npm install --omit=dev
     echo -e "  ${GREEN}Dependencies installed${NC}"
   fi
+  (cd "$APP_DIR" && node scripts/build-web.js) || true
 }
 
 # ────────────────────────────────────────
@@ -150,6 +151,7 @@ run_cli() {
   echo -e "${BOLD}[3/6] Installing dependencies...${NC}"
   cd "$APP_DIR"
   npm install --omit=dev
+  node scripts/build-web.js || true
   echo -e "  ${GREEN}Dependencies installed${NC}"
 
   # 4. Config

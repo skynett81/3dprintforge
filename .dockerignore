@@ -21,6 +21,7 @@ docs
 **/node_modules
 dist-electron
 frontend/dist
+public/v2
 website/build
 website/.docusaurus
 packaging/flatpak/build-dir

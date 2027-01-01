@@ -485,7 +485,7 @@ function handleRequest(req, res) {
       }
       const httpBase = `http://${lanIp}:${PORT}`;
       html = html.replace('{{BASE_URL}}', httpBase);
-      html = html.replace('{{VERSION}}', config.version || '1.1.17');
+      html = html.replace('{{VERSION}}', config.version || updater.currentVersion);
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(html);
     } catch {
@@ -1478,6 +1478,25 @@ if (singlePortMode) {
       log.info(`HTTPS active on port ${HTTPS_PORT}`);
     });
   }
+}
+
+// Build the /v2 dashboard in the background when only its source is installed
+// (git, Pterodactyl, in-app update). Skipped when memory is too tight for it.
+if (!process.env.NODE_TEST_CONTEXT && existsSync(join(PUBLIC_DIR, '..', 'frontend', 'package.json'))) {
+  import('../scripts/build-web.js').then(async ({ webIsCurrent }) => {
+    if (webIsCurrent()) return;
+    const limit = process.constrainedMemory?.() || 0;
+    if (limit > 0 && limit < 2 ** 40 && limit - process.memoryUsage.rss() < 700 * 2 ** 20) {
+      log.warn('[v2] Not enough memory to build the /v2 dashboard here. Run: npm run build:web');
+      return;
+    }
+    log.info('[v2] Building the /v2 dashboard in the background...');
+    const { execFile } = await import('node:child_process');
+    execFile(process.execPath, [join(PUBLIC_DIR, '..', 'scripts', 'build-web.js')], { timeout: 600000, maxBuffer: 2 ** 24 }, (err, _out, stderr) => {
+      if (err) log.warn('[v2] ' + ((stderr || err.message).trim().split('\n').pop()));
+      else log.info('[v2] Dashboard ready at /v2');
+    });
+  }).catch(e => log.warn('[v2] ' + e.message));
 }
 
 // Auto-build Docusaurus docs if build is missing or outdated

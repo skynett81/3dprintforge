@@ -1,6 +1,6 @@
 # Features
 
-Complete feature list for 3DPrintForge v1.1.16.
+Feature list for 3DPrintForge. What is new in each version is in the [changelog](changelog.md).
 
 ---
 
@@ -168,7 +168,7 @@ Quiet hours support — no notifications during specified time window.
 
 ## Model Forge (50 tools)
 
-50 parametric 3D generators across 8 categories, built into the dashboard — create custom models without leaving the browser. A selection:
+51 built-in 3D tools across 8 categories, built into the dashboard — create custom models without leaving the browser. A selection:
 
 | Tool | Description |
 |------|-------------|

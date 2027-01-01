@@ -1,6 +1,6 @@
 # Maintainer: SkyNett81 <noreply@geektech.no>
 pkgname=3dprintforge
-pkgver=1.1.18
+pkgver=1.1.26
 pkgrel=1
 pkgdesc="Self-hosted dashboard for managing Bambu Lab, Prusa, Snapmaker, OctoPrint and other 3D printers"
 arch=('x86_64')

@@ -114,7 +114,7 @@
 
         if (status.environment === 'docker') {
           html += `<div class="update-docker-hint">
-            <code>docker compose pull && docker compose up -d</code>
+            <code>git pull &amp;&amp; docker compose up -d --build</code>
           </div>`;
         } else {
           html += `<button class="form-btn form-btn-accent" onclick="applyUpdate()">${t('update.update_now')}</button>`;

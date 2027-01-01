@@ -89,7 +89,7 @@ Configure your printers via the setup wizard on first launch.
 
 - **Portable:** `3DPrintForge-Portable-1.1.18.exe` — no install needed, runs standalone
 - **ZIP extraction:** Unpack the `win-unpacked` folder from the Linux builds (not distributed)
-- **Docker:** `docker pull skynett81/3dprintforge` (see main README)
+- **Docker:** build the image locally, see [Docker Setup](advanced/docker.md)
 
 ---
 
