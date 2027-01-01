@@ -1,6 +1,10 @@
 version: 2
 # Each directory opens at most three kinds of PR: minor/patch updates, major
 # updates and security fixes, each as one group instead of one PR per package.
+# Minor and patch updates merge themselves when CI is green (see
+# workflows/dependabot-auto-merge.yml), so version updates wait seven days
+# first: a hijacked release is usually found and pulled within that time.
+# Security fixes are not delayed.
 updates:
   - package-ecosystem: "npm"
     directory: "/"
@@ -9,6 +13,8 @@ updates:
       day: "monday"
       time: "06:00"
       timezone: "Europe/Oslo"
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     labels:
       - "dependencies"
@@ -33,6 +39,8 @@ updates:
       day: "monday"
       time: "06:00"
       timezone: "Europe/Oslo"
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     labels:
       - "dependencies"
@@ -57,6 +65,8 @@ updates:
       day: "monday"
       time: "06:00"
       timezone: "Europe/Oslo"
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
     labels:
       - "dependencies"

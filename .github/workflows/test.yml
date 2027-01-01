@@ -7,6 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-24.04
@@ -34,3 +37,33 @@ jobs:
           npm --prefix frontend ci
           npm --prefix frontend run typecheck
           npm --prefix frontend test
+          npm --prefix frontend run build
+
+  docs:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - name: Build the documentation site
+        working-directory: website
+        run: |
+          npm ci
+          npm run build
+
+  # One stable check name for the branch rule, whatever the matrix looks like
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs: [test, docs]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require every job to succeed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for r in $RESULTS; do [ "$r" = success ] || exit 1; done
