@@ -24,7 +24,8 @@ jobs:
       - name: Merge when all required checks pass, or leave it for a person
         run: |
           if jq -e 'length > 0 and all(.[];
-              .updateType == "version-update:semver-patch" or
+              (.updateType == "version-update:semver-patch"
+                and ((.prevVersion // "") | startswith("0.0.") | not)) or
               (.updateType == "version-update:semver-minor"
                 and ((.prevVersion // "") | test("^[1-9]"))))' <<< "$UPDATES" > /dev/null; then
             gh pr merge --auto --squash "$PR_URL"
