@@ -106,8 +106,9 @@ export function validateCredentials(password, username) {
 export function createSession(userOrUsername) {
   const token = crypto.randomBytes(32).toString('hex');
   const isObj = userOrUsername && typeof userOrUsername === 'object';
-  const perms = isObj && userOrUsername.permissions
-    ? (typeof userOrUsername.permissions === 'string' ? JSON.parse(userOrUsername.permissions) : userOrUsername.permissions)
+  // A user record without a role gets read-only access, never full access.
+  const perms = isObj
+    ? (typeof userOrUsername.permissions === 'string' ? JSON.parse(userOrUsername.permissions) : (userOrUsername.permissions || ['view']))
     : ['*'];
   const userId = isObj ? (userOrUsername.id || null) : null;
   sessions.set(token, {
@@ -216,10 +217,11 @@ export function validateCredentialsDB(username, password) {
 // ---- API Key authentication ----
 
 export function validateApiKey(req) {
+  // Bearer token, or the X-API-Key header used by the API docs and MCP server
   const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+  const key = authHeader?.startsWith('Bearer ') ? authHeader.substring(7) : req.headers['x-api-key'];
+  if (!key) return null;
 
-  const key = authHeader.substring(7);
   const hash = crypto.createHash('sha256').update(key).digest('hex');
   const apiKey = getApiKeyByHash(hash);
   if (!apiKey) return null;

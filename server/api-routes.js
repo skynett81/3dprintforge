@@ -152,7 +152,7 @@ const PRINTER_SCHEMA = {
 // Per-brand credential fields persisted in printers.config_json. Masked to
 // '***' in GET /api/printers and restored on PUT when sent back unchanged,
 // mirroring how accessCode is handled.
-const PRINTER_SECRET_FIELDS = ['moonrakerApiKey', 'token', 'password', 'prusaConnectToken'];
+const PRINTER_SECRET_FIELDS = ['moonrakerApiKey', 'token', 'password', 'prusaConnectToken', 'apiKey'];
 
 const PRINTER_UPDATE_SCHEMA = {
   name: { type: 'string', minLength: 1, maxLength: 100 },
@@ -278,6 +278,24 @@ export function isSensitiveSetting(key) {
   return SENSITIVE_SETTING_RE.test(String(key));
 }
 
+// Customer contact details and the public share link are for administrators;
+// the queue and order panels only need the project itself.
+export function redactProject(project, isAdmin) {
+  if (isAdmin || !project) return project;
+  const out = Object.fromEntries(Object.entries(project).filter(([key]) => !/^(customer|client|share)_/.test(key)));
+  if (out.invoices) out.invoices = [];
+  return out;
+}
+
+// What the history, gallery, scheduler and preview panels read from a Bambu
+// Cloud task. Everything else in the raw response stays with administrators.
+const CLOUD_TASK_FIELDS = ['title', 'name', 'designTitle', 'designId', 'cover', 'weight', 'costTime', 'filament_type', 'plateIndex', 'plateName', 'amsDetailMapping'];
+
+export function redactCloudTask(task, isAdmin) {
+  if (isAdmin) return task;
+  return Object.fromEntries(CLOUD_TASK_FIELDS.filter(k => task[k] !== undefined).map(k => [k, task[k]]));
+}
+
 export function filterSettingsForUser(settings, isAdmin) {
   if (isAdmin) return settings;
   return Object.fromEntries(Object.entries(settings).filter(([key]) => !isSensitiveSetting(key)));
@@ -312,6 +330,10 @@ export function getRoutePermission(method, path) {
   if (path === '/api/analytics/sessions') return 'admin';
   // Customer records: names, addresses, orders and invoices
   if (path.startsWith('/api/crm') || path.startsWith('/api/ecommerce/orders')) return 'admin';
+  if (path.startsWith('/api/invoices') || /^\/api\/projects\/\d+\/invoices$/.test(path)) return 'admin';
+  if (path.startsWith('/api/ecommerce/fees')) return 'admin';
+  // Broker address, and a probe that makes the server contact a given URL
+  if (path.startsWith('/api/ha-discovery') || path === '/api/spoolman/test') return 'admin';
   const settingKey = path.match(/^\/api\/inventory\/settings\/([^/]+)$/);
   if (settingKey && isSensitiveSetting(settingKey[1])) return 'admin';
 
@@ -638,7 +660,9 @@ export async function handleAuthApiRequest(req, res) {
 
 function broadcastPrinterMeta() {
   if (_broadcastFn) {
-    _broadcastFn('printer_meta_update', { printers: getPrinters() });
+    // Goes to every connected client: never include credentials or addresses.
+    const printers = getPrinters().map(({ id, name, model }) => ({ id, name, model }));
+    _broadcastFn('printer_meta_update', { printers });
   }
 }
 
@@ -967,7 +991,8 @@ export async function handleApiRequest(req, res) {
       if (!_bambuCloud || !_bambuCloud.isAuthenticated()) return sendJson(res, { error: 'Not authenticated' }, 401);
       try {
         const tasks = await _bambuCloud.getTaskHistory();
-        return sendJson(res, { tasks, count: tasks.length });
+        const isAdmin = requirePermission(req, 'admin');
+        return sendJson(res, { tasks: tasks.map(t => redactCloudTask(t, isAdmin)), count: tasks.length });
       } catch (e) {
         return sendJson(res, { error: e.message }, 500);
       }
@@ -5439,8 +5464,8 @@ export async function handleApiRequest(req, res) {
         startedAt: _serverStartTime,
         pid: process.pid,
         memory_mb: Math.round(mem.rss / 1024 / 1024),
-        hostname: hn,
-        network: addresses,
+        hostname: requirePermission(req, 'admin') ? hn : '',
+        network: requirePermission(req, 'admin') ? addresses : [],
         ports: { http: httpPort, https: httpsPort, camera_base: 9001 },
       });
     }
@@ -11139,7 +11164,11 @@ export async function handleApiRequest(req, res) {
 
     // ---- E-Commerce License ----
     if (method === 'GET' && path === '/api/ecommerce/license') {
-      return sendJson(res, _ecomLicense ? _ecomLicense.getStatus() : { active: false, status: 'inactive' });
+      const license = _ecomLicense ? _ecomLicense.getStatus() : { active: false, status: 'inactive' };
+      if (requirePermission(req, 'admin')) return sendJson(res, license);
+      // The panels only need to know whether the module is licensed.
+      const { active, status, plan, license_type } = license;
+      return sendJson(res, { active, status, plan, license_type });
     }
 
     if (method === 'POST' && path === '/api/ecommerce/license/activate') {
@@ -12086,16 +12115,19 @@ export async function handleApiRequest(req, res) {
 
     // ---- Projects ----
     if (method === 'GET' && path === '/api/projects/dashboard') {
-      return sendJson(res, getProjectDashboard());
+      const dashboard = getProjectDashboard();
+      const isAdmin = requirePermission(req, 'admin');
+      dashboard.upcoming_deadlines = dashboard.upcoming_deadlines.map(p => redactProject(p, isAdmin));
+      return sendJson(res, dashboard);
     }
 
     if (method === 'GET' && path === '/api/projects/overdue') {
-      return sendJson(res, getOverdueProjects());
+      return sendJson(res, getOverdueProjects().map(p => redactProject(p, requirePermission(req, 'admin'))));
     }
 
     if (method === 'GET' && path === '/api/projects') {
       const status = url.searchParams.get('status');
-      return sendJson(res, getProjects(status || null));
+      return sendJson(res, getProjects(status || null).map(p => redactProject(p, requirePermission(req, 'admin'))));
     }
 
     const projMatch = path.match(/^\/api\/projects\/(\d+)$/);
@@ -12104,7 +12136,7 @@ export async function handleApiRequest(req, res) {
     if (projDetailsMatch && method === 'GET') {
       const p = getProjectWithDetails(parseInt(projDetailsMatch[1]));
       if (!p) return sendJson(res, { error: 'Not found' }, 404);
-      return sendJson(res, p);
+      return sendJson(res, redactProject(p, requirePermission(req, 'admin')));
     }
 
     const projCostMatch = path.match(/^\/api\/projects\/(\d+)\/cost-summary$/);
@@ -12171,7 +12203,7 @@ export async function handleApiRequest(req, res) {
       const p = getProject(parseInt(projMatch[1]));
       if (!p) return sendJson(res, { error: 'Not found' }, 404);
       p.prints = getProjectPrints(p.id);
-      return sendJson(res, p);
+      return sendJson(res, redactProject(p, requirePermission(req, 'admin')));
     }
 
     if (method === 'POST' && path === '/api/projects') {

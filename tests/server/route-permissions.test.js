@@ -6,7 +6,7 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { getRoutePermission, filterSettingsForUser, _getApiDocs } from '../../server/api-routes.js';
+import { getRoutePermission, filterSettingsForUser, redactProject, redactCloudTask, _getApiDocs } from '../../server/api-routes.js';
 
 describe('getRoutePermission — sensitive reads require admin', () => {
   const adminReads = [
@@ -38,6 +38,12 @@ describe('getRoutePermission — sensitive reads require admin', () => {
     ['GET', '/api/octoprint/users'],
     ['GET', '/api/analytics/sessions'],
     ['GET', '/api/crm/customers'],
+    ['GET', '/api/invoices/1'],
+    ['GET', '/api/invoices/1/html'],
+    ['GET', '/api/projects/1/invoices'],
+    ['GET', '/api/ecommerce/fees'],
+    ['GET', '/api/ha-discovery/status'],
+    ['GET', '/api/spoolman/test'],
     ['GET', '/api/crm/invoices/1/html'],
     ['GET', '/api/ecommerce/orders/1'],
     ['GET', '/api/inventory/settings/vapid_private_key'],
@@ -69,6 +75,8 @@ describe('getRoutePermission — ordinary reads stay view', () => {
     ['GET', '/api/inventory/settings'], // credentials are filtered out per key
     ['GET', '/api/inventory/settings/electricity_rate_kwh'],
     ['GET', '/api/octoprint/connection'],
+    ['GET', '/api/projects'], // customer fields are removed per user
+    ['GET', '/api/projects/1/details'],
   ];
   for (const [m, p] of viewReads) {
     it(`${m} ${p} -> view`, () => {
@@ -108,5 +116,18 @@ describe('API docs match enforcement', () => {
       .map(e => e.path.split('?')[0].replace(/:\w+/g, '1'))
       .filter(p => getRoutePermission('GET', p) !== 'admin');
     assert.deepEqual(leaks, []);
+  });
+});
+
+describe('redaction for non-admins', () => {
+  it('projects lose customer, client and share fields', () => {
+    const p = { id: 1, name: 'Order', customer_name: 'K', customer_email: 'k@example.test', customer_phone: '1', client_name: 'K', share_token: 't', share_enabled: 1, invoices: [{ total: 1 }] };
+    assert.deepEqual(redactProject(p, false), { id: 1, name: 'Order', invoices: [] });
+    assert.deepEqual(redactProject(p, true), p);
+  });
+  it('cloud tasks keep only what the panels read', () => {
+    const t = { id: 9, title: 'A', cover: 'c', deviceId: 'serial', deviceName: 'X' };
+    assert.deepEqual(redactCloudTask(t, false), { title: 'A', cover: 'c' });
+    assert.deepEqual(redactCloudTask(t, true), t);
   });
 });

@@ -119,6 +119,7 @@
         fetch(`/api/octoprint/users?printer_id=${encodeURIComponent(_selectedPrinter)}`),
         fetch(`/api/octoprint/groups?printer_id=${encodeURIComponent(_selectedPrinter)}`),
       ]);
+      if (!uRes.ok || !gRes.ok) throw new Error(uRes.status === 403 ? 'Administrator access is required to see OctoPrint users' : 'Could not load OctoPrint users');
       const uData = await uRes.json();
       const gData = await gRes.json();
       const users = uData.users || uData || [];
@@ -161,6 +162,7 @@
   async function _renderSettings(container) {
     try {
       const res = await fetch(`/api/octoprint/settings?printer_id=${encodeURIComponent(_selectedPrinter)}`);
+      if (!res.ok) throw new Error(res.status === 403 ? 'Administrator access is required to see OctoPrint settings' : 'Could not load OctoPrint settings');
       const settings = await res.json();
       container.innerHTML = `
         <div class="alert alert-info small">Full OctoPrint settings tree. Editing is read-only in this view — use OctoPrint UI for modifications.</div>
