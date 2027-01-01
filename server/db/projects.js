@@ -248,7 +248,7 @@ export function getProjectCostSummary(projectId) {
       SUM(CASE WHEN ph.status = 'finish' OR ph.status = 'completed' THEN 1 ELSE 0 END) as completed_prints,
       COALESCE(SUM(pc.total_cost), 0) as actual_cost,
       COALESCE(SUM(pc.filament_cost), 0) as filament_cost,
-      COALESCE(SUM(pc.energy_cost), 0) as energy_cost,
+      COALESCE(SUM(pc.electricity_cost), 0) as energy_cost,
       COALESCE(SUM(pc.depreciation_cost), 0) as wear_cost,
       COALESCE(SUM(pc.labor_cost), 0) as labor_cost,
       COALESCE(SUM(ph.filament_used_g), 0) as total_filament_g,

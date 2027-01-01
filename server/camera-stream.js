@@ -3,7 +3,7 @@ import { connect as tlsConnect } from 'node:tls';
 import { recordCameraStart, recordCameraStream } from './analytics.js';
 import { WebSocketServer } from 'ws';
 import { createLogger } from './logger.js';
-import { isAuthEnabled, validateSession, validateApiKey } from './auth.js';
+import { isAuthEnabled, validateSession, validateApiKey, hasPermission } from './auth.js';
 
 const log = createLogger('camera');
 
@@ -127,7 +127,7 @@ export class CameraStream {
       if (token && validateSession(token)) authenticated = true;
       if (apiKey) {
         const fakeReq = { headers: { 'x-api-key': apiKey } };
-        if (validateApiKey(fakeReq)) authenticated = true;
+        if (hasPermission(validateApiKey(fakeReq)?.permissions, 'view')) authenticated = true;
       }
       if (!authenticated) {
         log.warn('Camera WS connection rejected: authentication required');

@@ -3448,9 +3448,10 @@
               <span style="color: var(--accent-green-text);font-weight:700;font-size:0.9rem">✓ License active</span>
               <span style="background:var(--accent-green);color:#fff;padding:2px 8px;border-radius:10px;font-size:0.7rem;font-weight:600">${_esc(lic.plan || 'Standard')}</span>
               ${lic.license_type && lic.license_type !== 'none' ? '<span style="background:var(--bg-tertiary);padding:2px 8px;border-radius:10px;font-size:0.7rem">' + _esc(lic.license_type.toUpperCase()) + '</span>' : ''}
-              <button class="form-btn form-btn-sm form-btn-danger" data-ripple onclick="deactivateEcomLicense()" style="margin-left:auto">${t('settings.ecom_deactivate')}</button>
+              ${window._can('admin') ? `<button class="form-btn form-btn-sm form-btn-danger" data-ripple onclick="deactivateEcomLicense()" style="margin-left:auto">${t('settings.ecom_deactivate')}</button>` : ''}
             </div>
             ${lic.features && lic.features.length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' + lic.features.map(f => '<span style="font-size:0.68rem;padding:2px 8px;border-radius:10px;background:var(--bg-tertiary);color:var(--text-secondary);font-weight:600">' + _esc(f) + '</span>').join('') + '</div>' : ''}
+            ${!window._can('admin') ? '' : `
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 16px;font-size:0.82rem">
               <span><strong>Key:</strong> <code style="font-size:0.75rem;background:var(--bg-tertiary);padding:1px 5px;border-radius:3px">${_esc(lic.license_key || '')}</code></span>
               <span><strong>Domain:</strong> ${_esc(lic.domain || '-')}</span>
@@ -3465,6 +3466,7 @@
               <span>Fees this month: <strong>${feeStr}</strong> (${lic.orders_this_month || 0} orders)</span>
               <span>Provider: <a href="https://geektech.no" target="_blank" rel="noopener" style="color: var(--accent-green-text)">geektech.no</a></span>
             </div>
+            `}
           </div>`;
         if (ecomSection) ecomSection.style.display = '';
         if (addBtn) addBtn.style.display = '';

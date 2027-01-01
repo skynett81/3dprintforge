@@ -4287,6 +4287,7 @@
     "invoice_created": "Invoice created",
     "timeline": "Timeline",
     "no_timeline": "No events yet",
+    "invoices_admin_only": "Only administrators can see invoices",
     "no_invoices": "No invoices yet",
     "invoice_number": "Invoice #",
     "project": "Project",

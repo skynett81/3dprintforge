@@ -25,9 +25,15 @@ function _fmt(level, prefix, msg, meta) {
   return `${tag}${msg}`;
 }
 
+// Stream and broker URLs carry printer access codes (rtsps://user:code@host).
+// Hide the password part before anything is printed or streamed to the log view.
+const _redact = (s) => s.replace(/([a-z][a-z0-9+.-]*:\/\/[^\s:/@]*):[^\s/@]+@/gi, '$1:***@');
+
 function _log(level, prefix, msg, meta) {
   if (LOG_LEVELS[level] < _level) return;
-  let formatted = _fmt(level, prefix, msg, meta);
+  msg = _redact(String(msg));
+  if (typeof meta === 'string') meta = _redact(meta);
+  let formatted = _redact(_fmt(level, prefix, msg, meta));
   // Prevent log forging: neutralise CR/LF so an interpolated user value
   // can't inject fake log lines. The JSON format already escapes them.
   if (!_json) formatted = formatted.replace(/\r/g, '\\r').replace(/\n/g, '\\n');

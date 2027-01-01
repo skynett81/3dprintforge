@@ -3401,6 +3401,7 @@
     "invoice_created": "Faktura opprettet",
     "timeline": "Tidslinje",
     "no_timeline": "Ingen hendelser ennå",
+    "invoices_admin_only": "Bare administratorer kan se fakturaer",
     "no_invoices": "Ingen fakturaer ennå",
     "invoice_number": "Faktura #",
     "project": "Prosjekt",

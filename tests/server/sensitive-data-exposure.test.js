@@ -8,6 +8,7 @@ import { setupTestDb } from '../test-helper.js';
 import { config } from '../../server/config.js';
 import { createSession, getSessionUser, hashPassword, validateApiKey, generateApiKey } from '../../server/auth.js';
 import { addApiKey } from '../../server/database.js';
+import { createLogger, onLog, offLog } from '../../server/logger.js';
 import { handleApiRequest, setApiBroadcast } from '../../server/api-routes.js';
 
 describe('sensitive data stays with administrators', () => {
@@ -60,6 +61,17 @@ describe('sensitive data stays with administrators', () => {
     assert.ok((await call(admin, `/api/projects/${id}/details`)).text.includes('PRIVATE'));
     assert.equal((await call(viewer, `/api/projects/${id}/invoices`)).status, 403);
     assert.equal((await call(viewer, '/api/invoices/1/html')).status, 403);
+    assert.equal((await call(viewer, `/api/projects/${id}/cost-summary`)).status, 200);
+  });
+
+  it('passwords in URLs never reach the log', () => {
+    const seen = [];
+    const listener = e => seen.push(JSON.stringify(e));
+    onLog(listener);
+    createLogger('t').warn('failed rtsps://bblp:SECRET@192.0.2.1:322/live', 'mqtt://u:SECRET@host');
+    offLog(listener);
+    assert.ok(seen[0].includes('bblp:***@192.0.2.1'));
+    assert.ok(!seen[0].includes('SECRET'));
   });
 
   it('a user without a role is read-only', () => {

@@ -565,7 +565,7 @@ export async function handleAuthApiRequest(req, res) {
           user = {
             username: session.username,
             displayName: session.displayName || session.username,
-            roleName: session.roleName || 'admin',
+            roleName: session.roleName || (hasPermission(session.permissions, 'admin') ? 'admin' : 'viewer'),
             permissions: session.permissions || ['*']
           };
         }

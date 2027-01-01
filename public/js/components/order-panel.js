@@ -454,6 +454,11 @@
     if (!container) return;
     container.innerHTML = '<div class="matrec-empty"><div class="matrec-spinner"></div></div>';
 
+    if (!window._can('admin')) {
+      container.innerHTML = `<div class="matrec-empty"><p>${_tl('orders.invoices_admin_only', 'Only administrators can see invoices')}</p></div>`;
+      return;
+    }
+
     try {
       const all = await fetchProjects();
       _invoices = [];
